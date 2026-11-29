@@ -3,8 +3,9 @@
 import { useMemo, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Store, MapPin, ShoppingBag, Check } from "lucide-react";
+import { Store, MapPin, ShoppingBag, Check, Flame } from "lucide-react";
 import { formatPrice, cloudinaryLoader, BLUR_DATA_URL } from "@/lib/utils";
+import { isActiveBoosted } from "@/lib/ranking";
 import type { Product } from "@/types";
 import { useRouter } from "next/navigation";
 import { ContactSellerButton } from "./ContactSellerButton";
@@ -248,14 +249,22 @@ export function ProductCard({ product, priority = false, activeCities }: Product
         </div>
       </Link>
 
-      {/* 2. Фото товара + Кнопка Избранного + Бейдж скидки */}
+      {/* 2. Фото товара + Кнопка Избранного + Бейдж ТОП и скидки */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface/50">
         <FavoriteButton productId={product.id} />
-        {product.oldPrice && product.oldPrice > product.price && product.price > 0 && (
-          <div className="absolute left-2.5 top-2.5 z-10 pointer-events-none">
-            <span className="inline-flex items-center rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-md shadow-rose-600/30 tracking-tight">
-              -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
-            </span>
+        {(isActiveBoosted(prod.boostedUntil) || (product.oldPrice && product.oldPrice > product.price && product.price > 0)) && (
+          <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1 pointer-events-none">
+            {isActiveBoosted(prod.boostedUntil) && (
+              <span className="inline-flex items-center gap-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md shadow-amber-500/30 tracking-tight">
+                <Flame className="h-3 w-3 fill-current" />
+                <span>ТОП</span>
+              </span>
+            )}
+            {product.oldPrice && product.oldPrice > product.price && product.price > 0 && (
+              <span className="inline-flex items-center rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-md shadow-rose-600/30 tracking-tight">
+                -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+              </span>
+            )}
           </div>
         )}
         <Link 

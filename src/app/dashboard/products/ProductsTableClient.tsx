@@ -15,6 +15,9 @@ import {
   Download,
   Loader2,
   MessageCircle,
+  Rocket,
+  Clock,
+  Flame,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -23,7 +26,13 @@ import {
   duplicateProduct,
   bulkUpdateProductsStatus,
   bulkDeleteProducts,
+  boostProductFree,
 } from "@/app/dashboard/actions";
+import {
+  formatBoostRemaining,
+  getNextFreeBoostAt,
+  isActiveBoosted,
+} from "@/lib/ranking";
 import type { Product } from "@/types";
 import { DashboardSearch } from "@/components/dashboard/DashboardSearch";
 import AddProductButton from "@/components/AddProductButton";
@@ -36,11 +45,35 @@ const SHOW_REAL_METRICS = false;
 interface ProductsTableClientProps {
   items: Product[];
   searchQuery: string;
+  lastFreeBoostAt?: string | null;
+  storeBoostedUntil?: string | null;
 }
 
-export function ProductsTableClient({ items, searchQuery }: ProductsTableClientProps) {
+export function ProductsTableClient({
+  items,
+  searchQuery,
+  lastFreeBoostAt = null,
+  storeBoostedUntil = null,
+}: ProductsTableClientProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [boostingId, setBoostingId] = useState<string | null>(null);
+  const [lastBoostIso, setLastBoostIso] = useState<string | null>(lastFreeBoostAt);
+  const [optimisticBoostedAt, setOptimisticBoostedAt] = useState<Record<string, string>>({});
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    setLastBoostIso(lastFreeBoostAt);
+  }, [lastFreeBoostAt]);
+
+  const nextFreeBoostAt = getNextFreeBoostAt(lastBoostIso);
+  const isFreeBoostAvailable =
+    !nextFreeBoostAt || (mounted && nextFreeBoostAt.getTime() <= Date.now());
+  const isStoreTopActive = mounted && isActiveBoosted(storeBoostedUntil);
 
   // ── Optimistic Status State (моментальный отклик интерфейса 0ms) ──────────
   const [optimisticStatuses, setOptimisticStatuses] = useState<Record<string, string>>({});
@@ -243,6 +276,42 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
   };
 
   // ── Bulk actions ──────────────────────────────────────────────────────────
+  const handleBoostFree = async (product: Product) => {
+    if (boostingId) return;
+    if (getEffectiveStatus(product) !== "Активен") {
+      toast.error("Сначала опубликуйте товар, чтобы поднять его в топ");
+      return;
+    }
+    if (!isFreeBoostAvailable && nextFreeBoostAt) {
+      toast.error(`Бесплатное поднятие будет доступно через ${formatBoostRemaining(nextFreeBoostAt)}`);
+      return;
+    }
+
+    setBoostingId(product.id);
+    try {
+      const result = await boostProductFree(product.id);
+      if (result.success) {
+        setLastBoostIso(result.bumpedAt);
+        setOptimisticBoostedAt((prev) => ({ ...prev, [product.id]: result.bumpedAt }));
+        toast.success("🚀 Товар поднят наверх каталога! Следующее бесплатное поднятие через 3 дня", {
+          duration: 4000,
+        });
+      } else {
+        if (result.nextBoostAt) {
+          // Синхронизируем локальный таймер при рассинхроне
+          const nextTs = new Date(result.nextBoostAt).getTime();
+          const lastTs = nextTs - 72 * 60 * 60 * 1000;
+          setLastBoostIso(new Date(lastTs).toISOString());
+        }
+        toast.error(result.error);
+      }
+    } catch {
+      toast.error("Не удалось поднять товар");
+    } finally {
+      setBoostingId(null);
+    }
+  };
+
   const handleBulkPublish = async () => {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
@@ -345,6 +414,51 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
         </div>
       </div>
 
+      {/* ── БАННЕР БЕСПЛАТНОГО ПОДНЯТИЯ РАЗ В 3 ДНЯ ─────────────────────────── */}
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-3.5 sm:px-5 sm:py-3.5 shadow-2xs ${
+          isFreeBoostAvailable
+            ? "bg-gradient-to-r from-amber-50 via-orange-50/70 to-rose-50/50 border-amber-200/80"
+            : "bg-gray-50/80 border-gray-200"
+        }`}
+      >
+        <div className="flex items-start sm:items-center gap-3">
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              isFreeBoostAvailable
+                ? "bg-amber-500 text-white shadow-xs"
+                : "bg-gray-200 text-gray-500"
+            }`}
+          >
+            {isFreeBoostAvailable ? <Rocket className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs sm:text-sm font-bold text-gray-900" suppressHydrationWarning>
+                {isFreeBoostAvailable
+                  ? "Бесплатное поднятие в топ доступно!"
+                  : mounted && nextFreeBoostAt
+                  ? `Следующее бесплатное поднятие через ${formatBoostRemaining(nextFreeBoostAt)}`
+                  : "Бесплатное поднятие (раз в 3 дня)"}
+              </p>
+              {isStoreTopActive && storeBoostedUntil && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                  <Flame className="h-3 w-3 text-amber-600" />
+                  ТОП-магазин до {new Date(storeBoostedUntil).toLocaleDateString("ru-RU")}
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] sm:text-xs text-gray-600 mt-0.5" suppressHydrationWarning>
+              {isFreeBoostAvailable
+                ? "Раз в 3 дня можно бесплатно поднять 1 товар наверх ленты. Нажмите «Поднять ↑» у нужного товара."
+                : mounted && nextFreeBoostAt
+                ? `Вы уже поднимали товар недавно — доступ откроется ${nextFreeBoostAt.toLocaleDateString("ru-RU")} в ${nextFreeBoostAt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}.`
+                : "Проверяем доступность бесплатного поднятия..."}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* ── МОБИЛЬНЫЙ ВИД: КАРТОЧКИ ТОВАРОВ (md:hidden) ────────────────────── */}
       <div className="md:hidden flex flex-col gap-3 w-full min-w-0">
         {items.length > 0 ? (
@@ -375,6 +489,9 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
               const isActive = effectiveStatus === "Активен";
               const isSelected = selectedIds.has(product.id);
               const isDuplicating = duplicatingId === product.id;
+              const isBoosting = boostingId === product.id;
+              const isTopPinned = isActiveBoosted(product.boostedUntil);
+              const effectiveLastBoost = optimisticBoostedAt[product.id] ?? product.lastBoostedAt;
               const hasDiscount = product.price > 0 && product.oldPrice && product.oldPrice > product.price;
 
               return (
@@ -425,16 +542,27 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                           >
                             {effectiveStatus}
                           </span>
+                          {isTopPinned && product.boostedUntil && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                              <Flame className="h-2.5 w-2.5 text-amber-600" />
+                              ТОП до {new Date(product.boostedUntil).toLocaleDateString("ru-RU")}
+                            </span>
+                          )}
                           <AvailabilityBadge availability={product.availability} size="xs" />
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 flex-wrap">
                         <span className="truncate">{product.categories && product.categories.length > 0 ? product.categories.join(", ") : product.category}</span>
                         {product.subCategory && (
                           <>
                             <span>•</span>
                             <span className="truncate">{product.subCategory}</span>
                           </>
+                        )}
+                        {effectiveLastBoost && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                            ↑ Поднят {new Date(effectiveLastBoost).toLocaleDateString("ru-RU")}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -500,15 +628,42 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                   )}
 
                   {/* Нижняя панель действий */}
-                  <div className="flex items-center justify-between border-t border-gray-100 pt-2.5">
-                    <button
-                      onClick={() => handleToggleStatus(product.id, effectiveStatus)}
-                      className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-                      title={isActive ? "Скрыть товар" : "Показать товар"}
-                    >
-                      {isActive ? <EyeOff className="h-4 w-4 text-gray-500" /> : <Eye className="h-4 w-4 text-green-600" />}
-                      <span>{isActive ? "Скрыть" : "Показать"}</span>
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleToggleStatus(product.id, effectiveStatus)}
+                        className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                        title={isActive ? "Скрыть товар" : "Показать товар"}
+                      >
+                        {isActive ? <EyeOff className="h-4 w-4 text-gray-500" /> : <Eye className="h-4 w-4 text-green-600" />}
+                        <span>{isActive ? "Скрыть" : "Показать"}</span>
+                      </button>
+
+                      {isActive && (
+                        <button
+                          type="button"
+                          onClick={() => handleBoostFree(product)}
+                          disabled={Boolean(boostingId) || !isFreeBoostAvailable}
+                          title={
+                            isFreeBoostAvailable
+                              ? "Бесплатно поднять товар наверх каталога (раз в 3 дня)"
+                              : `Доступно через ${formatBoostRemaining(nextFreeBoostAt!)}`
+                          }
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                            isFreeBoostAvailable
+                              ? "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-95 cursor-pointer"
+                              : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed"
+                          }`}
+                        >
+                          {isBoosting ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
+                          ) : (
+                            <Rocket className="h-3.5 w-3.5" />
+                          )}
+                          <span>Поднять ↑</span>
+                        </button>
+                      )}
+                    </div>
 
                     <div className="flex items-center gap-1">
                       <button
@@ -598,6 +753,9 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                   const isActive = effectiveStatus === "Активен";
                   const isSelected = selectedIds.has(product.id);
                   const isDuplicating = duplicatingId === product.id;
+                  const isBoosting = boostingId === product.id;
+                  const isTopPinned = isActiveBoosted(product.boostedUntil);
+                  const effectiveLastBoost = optimisticBoostedAt[product.id] ?? product.lastBoostedAt;
 
                   return (
                     <tr
@@ -632,7 +790,14 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                           </div>
                           <div>
                             <div className="font-semibold text-gray-900 line-clamp-1">{product.title}</div>
-                            <div className="text-xs text-gray-500">ID: {product.id.slice(0, 8)}</div>
+                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                              <span>ID: {product.id.slice(0, 8)}</span>
+                              {effectiveLastBoost && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                                  ↑ Поднят {new Date(effectiveLastBoost).toLocaleDateString("ru-RU")}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -674,6 +839,12 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                           >
                             {effectiveStatus}
                           </span>
+                          {isTopPinned && product.boostedUntil && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                              <Flame className="h-3 w-3 text-amber-600" />
+                              ТОП до {new Date(product.boostedUntil).toLocaleDateString("ru-RU")}
+                            </span>
+                          )}
                           <AvailabilityBadge availability={product.availability} size="xs" />
                         </div>
                       </td>
@@ -699,6 +870,31 @@ export function ProductsTableClient({ items, searchQuery }: ProductsTableClientP
                       )}
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {isActive && (
+                            <button
+                              type="button"
+                              onClick={() => handleBoostFree(product)}
+                              disabled={Boolean(boostingId) || !isFreeBoostAvailable}
+                              title={
+                                isFreeBoostAvailable
+                                  ? "Бесплатно поднять товар наверх каталога (раз в 3 дня)"
+                                  : `Доступно через ${formatBoostRemaining(nextFreeBoostAt!)}`
+                              }
+                              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                                isFreeBoostAvailable
+                                  ? "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 active:scale-95 cursor-pointer"
+                                  : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed"
+                              }`}
+                            >
+                              {isBoosting ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
+                              ) : (
+                                <Rocket className="h-3.5 w-3.5" />
+                              )}
+                              <span>Поднять ↑</span>
+                            </button>
+                          )}
+
                           <button
                             onClick={() => handleToggleStatus(product.id, effectiveStatus)}
                             title={isActive ? "Скрыть товар" : "Показать товар"}

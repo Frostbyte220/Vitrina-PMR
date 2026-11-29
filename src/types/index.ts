@@ -58,6 +58,11 @@ export interface Product {
   viewsCount?: number;
   contactClicksCount?: number;
 
+  // Продвижение и поднятие
+  bumpedAt?: Date | string | null;
+  lastBoostedAt?: Date | string | null;
+  boostedUntil?: Date | string | null;
+
   // Даты создания и обновления
   createdAt?: Date;
   updatedAt?: Date;

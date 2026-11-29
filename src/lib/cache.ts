@@ -21,6 +21,10 @@ export const getProducts = unstable_cache(
           sizes: true,
           variants: true,
           availability: true,
+          storeId: true,
+          bumpedAt: true,
+          lastBoostedAt: true,
+          boostedUntil: true,
           createdAt: true,
           user: {
             select: {

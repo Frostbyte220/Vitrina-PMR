@@ -25,7 +25,8 @@ import {
   Sparkles,
   Key,
   Users,
-  LogIn
+  LogIn,
+  Flame
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -42,8 +43,11 @@ import {
   deleteBannerAdmin,
   toggleStoreVerifiedAdmin,
   cleanupDeletedProductsImagesAdmin,
-  startImpersonationAdmin
+  startImpersonationAdmin,
+  setStoreBoostAdmin,
+  setProductBoostAdmin
 } from "./actions";
+import { isActiveBoosted } from "@/lib/ranking";
 import { BannerItem } from "@/lib/banners";
 import { formatPrice } from "@/lib/utils";
 import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
@@ -69,6 +73,7 @@ export type StoreData = {
   slug: string;
   instagram: string | null;
   isVerified?: boolean;
+  boostedUntil?: Date | string | null;
   createdAt: Date;
   _count: { products: number };
   user?: { email: string } | null;
@@ -95,6 +100,7 @@ type ProductData = {
   price: number;
   status: string | null;
   deletedAt: Date | null;
+  boostedUntil?: Date | string | null;
   createdAt: Date;
   store: { name: string; slug?: string } | null;
 };
@@ -136,11 +142,23 @@ export function AdminClient({
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [impersonatingUserId, setImpersonatingUserId] = useState<string | null>(null);
 
-  // Состояние магазинов
+  // Состояние магазинов и товаров
   const [storesList, setStoresList] = useState<StoreData[]>(stores);
+  const [productsList, setProductsList] = useState<ProductData[]>(products);
   const [isCreateStoreModalOpen, setIsCreateStoreModalOpen] = useState(false);
+  const [productSearchQuery, setProductSearchQuery] = useState("");
   const [storeSearchQuery, setStoreSearchQuery] = useState("");
   const [userSearchQuery, setUserSearchQuery] = useState("");
+
+  const filteredProducts = productsList.filter((p) => {
+    if (!productSearchQuery.trim()) return true;
+    const q = productSearchQuery.toLowerCase();
+    return (
+      p.title.toLowerCase().includes(q) ||
+      (p.store?.name && p.store.name.toLowerCase().includes(q)) ||
+      (p.store?.slug && p.store.slug.toLowerCase().includes(q))
+    );
+  });
 
   const filteredStores = storesList.filter((s) => {
     if (!storeSearchQuery.trim()) return true;
@@ -349,6 +367,40 @@ export function AdminClient({
     }
   };
 
+  const handleSetStoreBoost = async (store: StoreData, days: number | null) => {
+    setLoadingId(`store-boost-${store.id}`);
+    try {
+      const res = await setStoreBoostAdmin(store.id, days);
+      setStoresList((prev) =>
+        prev.map((s) => (s.id === store.id ? { ...s, boostedUntil: res.boostedUntil } : s))
+      );
+      toast.success(
+        days ? `🔥 Магазин «${store.name}» в ТОПе на /shops на ${days} дн.` : `ТОП-статус магазина «${store.name}» снят`
+      );
+    } catch {
+      toast.error("Ошибка изменения ТОП-статуса магазина");
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  const handleSetProductBoost = async (product: ProductData, days: number | null) => {
+    setLoadingId(`prod-boost-${product.id}`);
+    try {
+      const res = await setProductBoostAdmin(product.id, days);
+      setProductsList((prev) =>
+        prev.map((p) => (p.id === product.id ? { ...p, boostedUntil: res.boostedUntil } : p))
+      );
+      toast.success(
+        days ? `🔥 Товар закреплён в ТОПе на ${days} дн.` : "Закрепление в ТОПе снято"
+      );
+    } catch {
+      toast.error("Ошибка изменения ТОП-статуса товара");
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
   const handleDeleteStore = async (id: string) => {
     if (!confirm("ВНИМАНИЕ! Это удалит магазин и все его товары навсегда. Продолжить?")) return;
     setLoadingId(id);
@@ -470,7 +522,27 @@ export function AdminClient({
       {activeTab === "products" && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <h2 className="text-sm font-semibold text-gray-700">Управление товарами ({products.length})</h2>
+            <div className="flex flex-wrap items-center gap-3 flex-1">
+              <h2 className="text-sm font-semibold text-gray-700">Управление товарами ({filteredProducts.length})</h2>
+              <div className="relative flex-1 max-w-xs min-w-[200px]">
+                <input
+                  type="text"
+                  value={productSearchQuery}
+                  onChange={(e) => setProductSearchQuery(e.target.value)}
+                  placeholder="Поиск по названию или магазину..."
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 outline-none transition focus:border-gray-900 focus:ring-1 focus:ring-gray-900 shadow-2xs"
+                />
+                {productSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setProductSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-700"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
             <button
               onClick={handleCleanupCloudinary}
               disabled={isCleaningCloudinary}
@@ -494,8 +566,10 @@ export function AdminClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {products.map((p) => {
+                {filteredProducts.map((p) => {
                   const isDeleted = p.deletedAt !== null;
+                  const isTopPinned = isActiveBoosted(p.boostedUntil);
+                  const isBoostLoading = loadingId === `prod-boost-${p.id}`;
                   return (
                     <tr key={p.id} className={`transition-colors hover:bg-gray-50 ${isDeleted ? "bg-red-50/50" : ""}`}>
                       <td className="px-4 py-3 font-medium text-gray-900">
@@ -506,35 +580,70 @@ export function AdminClient({
                         {p.store?.name || "—"}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        {isDeleted ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                            <AlertTriangle className="h-3 w-3" /> Скрыт
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-                            Активен
-                          </span>
-                        )}
+                        <div className="flex items-center gap-1.5">
+                          {isDeleted ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                              <AlertTriangle className="h-3 w-3" /> Скрыт
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                              Активен
+                            </span>
+                          )}
+                          {isTopPinned && p.boostedUntil && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                              <Flame className="h-3 w-3 text-amber-600" />
+                              до {new Date(p.boostedUntil).toLocaleDateString("ru-RU")}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleDeleteProduct(p.id, isDeleted)}
-                          disabled={loadingId === p.id}
-                          className={`rounded-lg p-2 transition-colors ${
-                            isDeleted 
-                              ? "text-blue-500 hover:bg-blue-50" 
-                              : "text-red-500 hover:bg-red-50"
-                          } disabled:opacity-50`}
-                          title={isDeleted ? "Восстановить" : "Скрыть товар"}
-                        >
-                          {loadingId === p.id ? (
-                            <RefreshCw className="h-4 w-4 animate-spin" />
-                          ) : isDeleted ? (
-                            <RefreshCw className="h-4 w-4" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
+                        <div className="flex items-center justify-end gap-1">
+                          {!isDeleted && (
+                            isTopPinned ? (
+                              <button
+                                type="button"
+                                onClick={() => handleSetProductBoost(p, null)}
+                                disabled={isBoostLoading}
+                                className="inline-flex items-center gap-1 rounded-lg bg-amber-100 border border-amber-300 px-2 py-1 text-xs font-bold text-amber-800 hover:bg-amber-200 transition-colors disabled:opacity-50 cursor-pointer"
+                                title="Снять закрепление в ТОП"
+                              >
+                                <Flame className="h-3.5 w-3.5 text-amber-600" />
+                                <span>Снять ТОП</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleSetProductBoost(p, 7)}
+                                disabled={isBoostLoading}
+                                className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-50 cursor-pointer"
+                                title="Закрепить товар в ТОП на 7 дней (бартер/промо)"
+                              >
+                                <Flame className="h-3.5 w-3.5 text-amber-600" />
+                                <span>+7д ТОП</span>
+                              </button>
+                            )
                           )}
-                        </button>
+                          <button
+                            onClick={() => handleDeleteProduct(p.id, isDeleted)}
+                            disabled={loadingId === p.id}
+                            className={`rounded-lg p-2 transition-colors ${
+                              isDeleted 
+                                ? "text-blue-500 hover:bg-blue-50" 
+                                : "text-red-500 hover:bg-red-50"
+                            } disabled:opacity-50`}
+                            title={isDeleted ? "Восстановить" : "Скрыть товар"}
+                          >
+                            {loadingId === p.id ? (
+                              <RefreshCw className="h-4 w-4 animate-spin" />
+                            ) : isDeleted ? (
+                              <RefreshCw className="h-4 w-4" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -590,6 +699,7 @@ export function AdminClient({
                     <th className="px-4 py-3 font-semibold">Instagram</th>
                     <th className="px-4 py-3 font-semibold text-center">Тип профиля</th>
                     <th className="px-4 py-3 font-semibold text-center">Верификация</th>
+                    <th className="px-4 py-3 font-semibold text-center">ТОП (/shops)</th>
                     <th className="px-4 py-3 font-semibold text-center">Товаров</th>
                     <th className="px-4 py-3 font-semibold">Регистрация</th>
                     <th className="px-4 py-3 text-right font-semibold">Действие</th>
@@ -660,6 +770,31 @@ export function AdminClient({
                             <BadgeCheck className={`h-4 w-4 ${s.isVerified ? "fill-sky-500 text-white" : "text-gray-400"}`} />
                             <span>{s.isVerified ? "Проверен" : "Обычный"}</span>
                           </button>
+                        </td>
+                        <td className="px-4 py-3 text-center whitespace-nowrap">
+                          {isActiveBoosted(s.boostedUntil) && s.boostedUntil ? (
+                            <button
+                              type="button"
+                              onClick={() => handleSetStoreBoost(s, null)}
+                              disabled={loadingId === `store-boost-${s.id}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2.5 py-1 text-xs font-bold text-amber-800 hover:bg-amber-200 transition-colors cursor-pointer"
+                              title="Нажмите, чтобы снять ТОП-статус на /shops"
+                            >
+                              <Flame className="h-3.5 w-3.5 text-amber-600" />
+                              <span>до {new Date(s.boostedUntil).toLocaleDateString("ru-RU")}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSetStoreBoost(s, 7)}
+                              disabled={loadingId === `store-boost-${s.id}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-gray-50 border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition-colors cursor-pointer"
+                              title="Поднять магазин в ТОП на /shops на 7 дней (бартер за Stories)"
+                            >
+                              <Flame className="h-3.5 w-3.5 text-amber-500" />
+                              <span>+7д ТОП</span>
+                            </button>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-center font-medium">
                           {s._count.products}

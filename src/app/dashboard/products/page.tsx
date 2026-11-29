@@ -58,7 +58,7 @@ export default async function DashboardProductsPage({
       : undefined,
   };
 
-  const [dbProducts, totalCount] = await Promise.all([
+  const [dbProducts, totalCount, userWithStore] = await Promise.all([
     prisma.product.findMany({
       where: whereClause,
       skip: skip,
@@ -69,6 +69,7 @@ export default async function DashboardProductsPage({
         id: true,
         title: true,
         price: true,
+        oldPrice: true,
         category: true,
         categories: true,
         subCategory: true,
@@ -81,6 +82,9 @@ export default async function DashboardProductsPage({
         userId: true,
         viewsCount: true,
         contactClicksCount: true,
+        bumpedAt: true,
+        lastBoostedAt: true,
+        boostedUntil: true,
         createdAt: true,
         updatedAt: true,
         deletedAt: true,
@@ -95,7 +99,36 @@ export default async function DashboardProductsPage({
     prisma.product.count({
       where: whereClause,
     }),
+    prisma.user.findFirst({
+      where: session.user.id
+        ? { id: session.user.id }
+        : { email: session.user.email },
+      select: {
+        store: {
+          select: {
+            lastFreeBoostAt: true,
+            boostedUntil: true,
+          },
+        },
+      },
+    }),
   ]);
+
+  let lastFreeBoostAt = userWithStore?.store?.lastFreeBoostAt ?? null;
+  if (!userWithStore?.store) {
+    const latestBoosted = await prisma.product.findFirst({
+      where: {
+        deletedAt: null,
+        lastBoostedAt: { not: null },
+        ...(session.user.id
+          ? { userId: session.user.id }
+          : { user: { email: session.user.email } }),
+      },
+      orderBy: { lastBoostedAt: "desc" },
+      select: { lastBoostedAt: true },
+    });
+    lastFreeBoostAt = latestBoosted?.lastBoostedAt ?? null;
+  }
 
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
 
@@ -104,6 +137,7 @@ export default async function DashboardProductsPage({
       id: p.id,
       title: p.title,
       price: p.price,
+      oldPrice: p.oldPrice,
       category: p.category,
       categories: p.categories && p.categories.length > 0 ? p.categories : [p.category],
       subCategory: p.subCategory,
@@ -118,6 +152,9 @@ export default async function DashboardProductsPage({
       userId: p.userId,
       viewsCount: p.viewsCount,
       contactClicksCount: p.contactClicksCount,
+      bumpedAt: p.bumpedAt,
+      lastBoostedAt: p.lastBoostedAt,
+      boostedUntil: p.boostedUntil,
     } as Product;
   });
 
@@ -128,11 +165,16 @@ export default async function DashboardProductsPage({
           Управление товарами
         </h1>
         <p className="text-sm text-text-muted">
-          Здесь вы можете редактировать, скрывать или удалять ваши товары.
+          Здесь вы можете редактировать, скрывать, поднимать в топ или удалять ваши товары.
         </p>
       </div>
 
-      <ProductsTableClient items={products} searchQuery={q} />
+      <ProductsTableClient
+        items={products}
+        searchQuery={q}
+        lastFreeBoostAt={lastFreeBoostAt ? lastFreeBoostAt.toISOString() : null}
+        storeBoostedUntil={userWithStore?.store?.boostedUntil ? userWithStore.store.boostedUntil.toISOString() : null}
+      />
 
       {totalPages > 1 && (
         <div className="mt-8">

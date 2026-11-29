@@ -617,3 +617,39 @@ export async function startImpersonationAdmin(
     };
   }
 }
+
+export async function setStoreBoostAdmin(storeId: string, days: number | null) {
+  await checkAdmin();
+  const boostedUntil =
+    days && days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000) : null;
+
+  await prisma.store.update({
+    where: { id: storeId },
+    data: { boostedUntil },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/shops");
+  revalidatePath("/");
+
+  return { boostedUntil: boostedUntil ? boostedUntil.toISOString() : null };
+}
+
+export async function setProductBoostAdmin(productId: string, days: number | null) {
+  await checkAdmin();
+  const now = new Date();
+  const boostedUntil =
+    days && days > 0 ? new Date(now.getTime() + days * 24 * 60 * 60 * 1000) : null;
+
+  await prisma.product.update({
+    where: { id: productId },
+    data: boostedUntil ? { boostedUntil, bumpedAt: now } : { boostedUntil: null },
+  });
+
+  revalidateTag("products");
+  revalidatePath("/admin");
+  revalidatePath("/", "layout");
+  revalidatePath("/dashboard/products");
+
+  return { boostedUntil: boostedUntil ? boostedUntil.toISOString() : null };
+}

@@ -424,6 +424,7 @@ const productCardSelect = {
   subCategory: true,
   sizes: true,
   variants: true,
+  boostedUntil: true,
   store: {
     select: {
       name: true,

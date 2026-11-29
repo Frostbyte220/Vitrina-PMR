@@ -320,6 +320,10 @@ const productSelectFields = {
   sizes: true,
   variants: true,
   availability: true,
+  storeId: true,
+  bumpedAt: true,
+  lastBoostedAt: true,
+  boostedUntil: true,
   createdAt: true,
   user: {
     select: {

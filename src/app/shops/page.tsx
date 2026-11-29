@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
-import { Store as StoreIcon, MapPin } from "lucide-react";
+import { Store as StoreIcon, MapPin, Flame } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { BackButton } from "@/components/ui/BackButton";
 import { ShopCityFilter } from "@/components/shops/ShopCityFilter";
 import { HIDDEN_STORE_PRISMA_NOT, isHiddenStore } from "@/lib/storeFilter";
 import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
+import { isActiveBoosted } from "@/lib/ranking";
 
 export const metadata: Metadata = {
   title: "Магазины и бренды Приднестровья — каталог витрин",
@@ -64,6 +65,8 @@ export default async function ShopsPage({
       coverUrl: true,
       avatarUrl: true,
       isVerified: true,
+      boostedUntil: true,
+      createdAt: true,
       _count: {
         select: {
           products: {
@@ -74,7 +77,18 @@ export default async function ShopsPage({
     },
   });
 
-  const stores = rawStores.filter((s) => !isHiddenStore(s));
+  const now = Date.now();
+  const stores = rawStores
+    .filter((s) => !isHiddenStore(s))
+    .sort((a, b) => {
+      const aTop = isActiveBoosted(a.boostedUntil, now) ? 1 : 0;
+      const bTop = isActiveBoosted(b.boostedUntil, now) ? 1 : 0;
+      if (aTop !== bTop) return bTop - aTop;
+      if (aTop && bTop) {
+        return new Date(b.boostedUntil!).getTime() - new Date(a.boostedUntil!).getTime();
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
 
   return (
     <main className="min-h-screen bg-gray-50 pb-24">
@@ -153,14 +167,26 @@ export default async function ShopsPage({
                   ? store.cities.join(", ")
                   : "ПМР";
 
+              const isStoreTop = isActiveBoosted(store.boostedUntil, now);
+
               return (
                 <Link
                   key={store.id}
                   href={shopHref}
-                  className="group relative flex flex-col overflow-hidden rounded-[2rem] bg-white border border-gray-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.1)] hover:border-gray-200"
+                  className={`group relative flex flex-col overflow-hidden rounded-[2rem] bg-white border shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.1)] ${
+                    isStoreTop
+                      ? "border-amber-300 ring-1 ring-amber-200/70 hover:border-amber-400"
+                      : "border-gray-100 hover:border-gray-200"
+                  }`}
                 >
                   {/* Обложка */}
                   <div className="h-32 w-full bg-gradient-to-r from-gray-100 to-gray-200 relative overflow-hidden">
+                    {isStoreTop && (
+                      <span className="absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-md">
+                        <Flame className="h-3 w-3 fill-current" />
+                        <span>ТОП недели</span>
+                      </span>
+                    )}
                     {store.coverUrl ? (
                       <Image
                         src={store.coverUrl}

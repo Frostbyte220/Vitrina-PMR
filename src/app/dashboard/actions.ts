@@ -7,6 +7,11 @@ import { authOptions } from "@/lib/auth";
 import { productSchema } from "@/lib/validations/product";
 import bcrypt from "bcryptjs";
 import { deleteProductImagesFromCloudinary } from "@/lib/cloudinaryServer";
+import {
+  FREE_BOOST_COOLDOWN_MS,
+  formatBoostRemaining,
+  getNextFreeBoostAt,
+} from "@/lib/ranking";
 
 // Делаем аргументы гибкими: принимаем любые варианты передачи данных от формы
 export async function createProduct(arg1: any, arg2?: any) {
@@ -541,5 +546,100 @@ export async function updateUserCredentials(input: UpdateCredentialsInput) {
   } catch (err: any) {
     console.error("Ошибка при обновлении учетных данных:", err);
     return { success: false, error: err.message || "Ошибка сервера при обновлении данных" };
+  }
+}
+
+export type BoostProductResult =
+  | { success: true; bumpedAt: string; nextBoostAt: string }
+  | { success: false; error: string; nextBoostAt?: string };
+
+/**
+ * Бесплатное поднятие 1 товара наверх каталога (доступно магазину 1 раз в 72 часа).
+ */
+export async function boostProductFree(productId: string): Promise<BoostProductResult> {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id && !session?.user?.email) {
+      return { success: false, error: "Не авторизован" };
+    }
+
+    const user = await prisma.user.findFirst({
+      where: session.user.id
+        ? { id: session.user.id }
+        : { email: session.user.email as string },
+      select: {
+        id: true,
+        store: {
+          select: { id: true, lastFreeBoostAt: true },
+        },
+      },
+    });
+
+    if (!user) {
+      return { success: false, error: "Пользователь не найден" };
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true, userId: true, status: true, deletedAt: true },
+    });
+
+    if (!product || product.deletedAt || product.userId !== user.id) {
+      return { success: false, error: "Товар не найден или у вас нет прав" };
+    }
+
+    if (product.status !== "Активен") {
+      return { success: false, error: "Сначала опубликуйте товар, чтобы поднять его в топ" };
+    }
+
+    let lastBoostRef: Date | null = user.store?.lastFreeBoostAt ?? null;
+    if (!user.store) {
+      const latestBoosted = await prisma.product.findFirst({
+        where: { userId: user.id, lastBoostedAt: { not: null } },
+        orderBy: { lastBoostedAt: "desc" },
+        select: { lastBoostedAt: true },
+      });
+      lastBoostRef = latestBoosted?.lastBoostedAt ?? null;
+    }
+
+    const now = new Date();
+    const nextBoostAt = getNextFreeBoostAt(lastBoostRef);
+    if (nextBoostAt && nextBoostAt.getTime() > now.getTime()) {
+      return {
+        success: false,
+        error: `Бесплатное поднятие уже использовано. Следующее через ${formatBoostRemaining(nextBoostAt, now.getTime())}`,
+        nextBoostAt: nextBoostAt.toISOString(),
+      };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({
+        where: { id: product.id },
+        data: {
+          bumpedAt: now,
+          lastBoostedAt: now,
+        },
+      });
+      if (user.store?.id) {
+        await tx.store.update({
+          where: { id: user.store.id },
+          data: { lastFreeBoostAt: now },
+        });
+      }
+    });
+
+    revalidateTag("products");
+    revalidatePath("/", "layout");
+    revalidatePath("/dashboard", "layout");
+    revalidatePath("/dashboard/products", "layout");
+
+    return {
+      success: true,
+      bumpedAt: now.toISOString(),
+      nextBoostAt: new Date(now.getTime() + FREE_BOOST_COOLDOWN_MS).toISOString(),
+    };
+  } catch (error) {
+    console.error("Ошибка при поднятии товара:", error);
+    return { success: false, error: "Не удалось поднять товар. Попробуйте позже." };
   }
 }

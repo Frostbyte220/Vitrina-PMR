@@ -51,8 +51,10 @@ model Store {
   avatarUrl   String?  
   coverUrl    String?  
 
-  isVerified  Boolean  @default(false) // Бейдж проверенного магазина
-  viewsCount  Int      @default(0)     // Количество просмотров страницы магазина
+  isVerified      Boolean   @default(false) // Бейдж проверенного магазина
+  viewsCount      Int       @default(0)     // Количество просмотров страницы магазина
+  lastFreeBoostAt DateTime? // Время последнего бесплатного поднятия товара (раз в 72ч)
+  boostedUntil    DateTime? // Платный/бартерный статус ТОП-магазина на /shops
 
   // 🔥 Добавьте эту строку для связи с продуктами
   products    Product[] 
@@ -94,11 +96,17 @@ model Product {
   viewsCount         Int       @default(0) // Количество просмотров товара
   contactClicksCount Int       @default(0) // Количество кликов по кнопкам связи (Telegram/Viber/Instagram/тел)
 
+  // Продвижение и поднятие в каталоге
+  bumpedAt      DateTime  @default(now()) // Дата сортировки в ленте («новые» + бесплатные поднятия)
+  lastBoostedAt DateTime? // Время последнего бесплатного поднятия товара
+  boostedUntil  DateTime? // Закрепление в ТОП до указанной даты (бартер/промо)
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   // Индексы для быстрой фильтрации на главной странице
   @@index([status, deletedAt, createdAt(sort: Desc)])
+  @@index([status, deletedAt, bumpedAt(sort: Desc)])
   @@index([category, status, deletedAt])
   @@index([userId])
   @@index([storeId])

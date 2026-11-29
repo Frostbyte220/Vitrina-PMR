@@ -29,7 +29,7 @@ export async function GET(request: Request) {
 
   const skip = (page - 1) * ITEMS_PER_PAGE;
 
-  let orderBy: any = { createdAt: "desc" };
+  let orderBy: any = [{ bumpedAt: "desc" }, { createdAt: "desc" }];
   if (sort === "oldest")                        orderBy = { createdAt: "asc" };
   if (sort === "price_asc")                     orderBy = { price: "asc" };
   if (sort === "price_desc")                    orderBy = { price: "desc" };

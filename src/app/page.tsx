@@ -51,7 +51,7 @@ export default async function HomePage({
   const selectedCities = cities ? cities.split(",").filter(Boolean) : [];
   const selectedSizes  = sizes  ? sizes.split(",").map((s) => s.trim()).filter(Boolean) : [];
 
-  let orderBy: any = { createdAt: "desc" };
+  let orderBy: any = [{ bumpedAt: "desc" }, { createdAt: "desc" }];
   if (sort === "oldest")                        orderBy = { createdAt: "asc" };
   if (sort === "price_asc")                     orderBy = { price: "asc" };
   if (sort === "price_desc")                    orderBy = { price: "desc" };
@@ -122,7 +122,7 @@ export default async function HomePage({
     { deletedAt: null, status: "Активен" },
     0,
     POOL_CHUNK_SIZE,
-    { createdAt: "desc" }
+    [{ bumpedAt: "desc" }, { createdAt: "desc" }]
   );
 
   let catalogPool = firstPoolChunk;
@@ -139,7 +139,7 @@ export default async function HomePage({
             { deletedAt: null, status: "Активен" },
             offset,
             POOL_CHUNK_SIZE,
-            { createdAt: "desc" }
+            [{ bumpedAt: "desc" }, { createdAt: "desc" }]
           )
         )
       );

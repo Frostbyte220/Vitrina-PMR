@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
 import { BRAND_SYNONYMS, fuzzyMatchText } from "@/lib/searchUtils";
 import { useCatalogFilterStore } from "@/store/useCatalogFilterStore";
+import { applyTopBoostRanking, getEffectiveBumpTime } from "@/lib/ranking";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -201,33 +202,35 @@ export function ProductCatalogClient({
     });
 
     // 2. Сортировка
+    let sortedList = list;
     if (sort === "price_asc") {
-      list.sort((a: any, b: any) => (a.price ?? 0) - (b.price ?? 0));
+      sortedList.sort((a: any, b: any) => (a.price ?? 0) - (b.price ?? 0));
     } else if (sort === "price_desc") {
-      list.sort((a: any, b: any) => (b.price ?? 0) - (a.price ?? 0));
+      sortedList.sort((a: any, b: any) => (b.price ?? 0) - (a.price ?? 0));
     } else if (sort === "oldest") {
-      list.sort((a: any, b: any) => {
+      sortedList.sort((a: any, b: any) => {
         const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
         const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         if (timeA !== timeB) return timeA - timeB;
         return (a.id || "").localeCompare(b.id || "");
       });
     } else if (sort === "title_asc" || sort === "title") {
-      list.sort((a: any, b: any) => (a.title || "").localeCompare(b.title || ""));
+      sortedList.sort((a: any, b: any) => (a.title || "").localeCompare(b.title || ""));
     } else {
-      // newest (по умолчанию)
-      list.sort((a: any, b: any) => {
-        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      // newest (по умолчанию): учитываем бесплатные поднятия (bumpedAt) и ТОП-закрепления с правилом разнообразия
+      sortedList.sort((a: any, b: any) => {
+        const timeA = getEffectiveBumpTime(a);
+        const timeB = getEffectiveBumpTime(b);
         if (timeB !== timeA) return timeB - timeA;
         return (b.id || "").localeCompare(a.id || "");
       });
+      sortedList = applyTopBoostRanking(sortedList, { maxTopTotal: 4, maxPerStore: 1 });
     }
 
-    const count      = list.length;
+    const count      = sortedList.length;
     const pages      = Math.ceil(count / ITEMS_PER_PAGE) || 1;
     const startIndex = (page - 1) * ITEMS_PER_PAGE;
-    const paginated  = list.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+    const paginated  = sortedList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
     return { products: paginated, totalCount: count, totalPages: pages };
   }, [pool, category, subCategory, discount, availability, minPrice, maxPrice, selectedSizes, selectedCities, q, sort, page]);

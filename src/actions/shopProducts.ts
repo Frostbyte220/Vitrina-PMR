@@ -117,6 +117,9 @@ export async function fetchShopProducts(params: FetchShopProductsParams) {
           sizes: true,
           variants: true,
           availability: true,
+          bumpedAt: true,
+          lastBoostedAt: true,
+          boostedUntil: true,
           images: true,
           description: true,
           status: true,
@@ -140,6 +143,9 @@ export async function fetchShopProducts(params: FetchShopProductsParams) {
       subCategory: item.subCategory,
       sizes: item.sizes || [],
       variants: (item as any).variants ?? null,
+      bumpedAt: (item as any).bumpedAt ?? null,
+      lastBoostedAt: (item as any).lastBoostedAt ?? null,
+      boostedUntil: (item as any).boostedUntil ?? null,
       images:
         item.images && item.images.length > 0
           ? item.images
