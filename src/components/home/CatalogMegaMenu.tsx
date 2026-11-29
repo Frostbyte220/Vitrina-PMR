@@ -210,7 +210,7 @@ export function CatalogMegaMenu({ className = "" }: CatalogMegaMenuProps) {
 
                     {/* 2. Центральная область: Подкатегории */}
                     <div className="flex-1 overflow-y-auto px-1 md:px-3 flex flex-col min-h-0">
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-4 shrink-0 pr-8">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100 mb-4 shrink-0 pr-8">
                         <div>
                           <h3 className="text-lg md:text-xl font-bold text-gray-900 flex items-center gap-2">
                             {activeCategory}
@@ -226,9 +226,10 @@ export function CatalogMegaMenu({ className = "" }: CatalogMegaMenuProps) {
                         <button
                           type="button"
                           onClick={() => handleSelectCategory(activeCategory)}
-                          className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline shrink-0 cursor-pointer"
+                          className="group inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700 hover:shadow-md active:scale-95 transition-all shrink-0 cursor-pointer"
                         >
-                          Смотреть всё в «{activeCategory}» →
+                          <span>Смотреть всё в «{activeCategory}»</span>
+                          <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                         </button>
                       </div>
 
