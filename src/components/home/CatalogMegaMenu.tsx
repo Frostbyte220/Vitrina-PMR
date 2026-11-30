@@ -149,7 +149,7 @@ export function CatalogMegaMenu({ className = "" }: CatalogMegaMenuProps) {
                       ref={categoriesListRef}
                       className="w-full md:w-60 lg:w-64 shrink-0 border-b md:border-b-0 md:border-r border-gray-100 pr-0 md:pr-3 overflow-y-auto max-h-48 md:max-h-full scrollbar-thin"
                     >
-                      <div className="flex items-center justify-between mb-2 px-2 pt-1">
+                      <div className="flex items-center justify-between mb-2 pl-2 pr-10 md:pr-2 pt-1">
                         <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                           Все категории
                         </span>
