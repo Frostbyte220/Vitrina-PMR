@@ -175,12 +175,7 @@ export function CatalogMegaMenu({ className = "" }: CatalogMegaMenuProps) {
                               key={cat.name}
                               type="button"
                               onMouseEnter={() => setActiveCategory(cat.name)}
-                              onClick={() => {
-                                setActiveCategory(cat.name);
-                                if (window.innerWidth < 768) {
-                                  handleSelectCategory(cat.name);
-                                }
-                              }}
+                              onClick={() => setActiveCategory(cat.name)}
                               className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-all text-left cursor-pointer ${
                                 isActive
                                   ? "bg-rose-700 text-white font-semibold shadow-sm"
