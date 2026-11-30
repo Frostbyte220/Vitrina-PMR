@@ -342,25 +342,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <Link
               href={`/shop/${cleanUsername}`}
-              className="group mt-2 flex items-center gap-4 rounded-2xl bg-surface p-4 border border-gray-100 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md"
+              className="group mt-2 flex items-center gap-3 sm:gap-4 rounded-2xl bg-surface p-3.5 sm:p-4 border border-gray-100 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
-                <Store className="h-6 w-6 text-primary" aria-hidden />
+              <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
+                <Store className="h-5 w-5 sm:h-6 sm:w-6 text-primary" aria-hidden />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-text-muted">Продавец</p>
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <p className="truncate font-semibold text-text-main group-hover:text-primary transition-colors">
-                    {shopName}
-                  </p>
-                  {(product.store?.isVerified || (product.user?.store as any)?.isVerified) && (
-                    <VerifiedBadge size="sm" showText />
-                  )}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs text-text-muted">Продавец</span>
+                    {(product.store?.isVerified || (product.user?.store as any)?.isVerified) && (
+                      <VerifiedBadge size="sm" showText />
+                    )}
+                  </div>
+                  <span className="shrink-0 text-xs sm:text-sm font-semibold text-primary transition-opacity group-hover:opacity-80">
+                    В магазин →
+                  </span>
                 </div>
+                <p className="mt-0.5 text-[15px] sm:text-base font-semibold leading-snug text-text-main group-hover:text-primary transition-colors break-words">
+                  {shopName}
+                </p>
               </div>
-              <span className="shrink-0 text-sm font-semibold text-primary transition-opacity group-hover:opacity-80">
-                В магазин →
-              </span>
             </Link>
 
             {/* Секция покупки: выбор размера, десктопная и мобильная кнопки связи, кнопка поделиться */}
