@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { MapPin, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,6 +18,7 @@ const CITIES = [
 
 export function ShopCityFilter() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -44,16 +45,18 @@ export function ShopCityFilter() {
       const params = new URLSearchParams(searchParams.toString());
       if (next.length === 0) params.delete("cities");
       else params.set("cities", next.join(","));
-      router.push(`/shops?${params.toString()}`, { scroll: false });
+      const qs = params.toString();
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [selectedCities, searchParams, router]
+    [selectedCities, searchParams, router, pathname]
   );
 
   const clearAll = useCallback(() => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("cities");
-    router.push(`/shops?${params.toString()}`, { scroll: false });
-  }, [searchParams, router]);
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [searchParams, router, pathname]);
 
   const label =
     selectedCities.length === 0

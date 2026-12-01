@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Home, Heart, Store, User, ShoppingBag } from "lucide-react";
+import { Home, Heart, Store, User, ShoppingBag, Flame } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -35,9 +35,11 @@ export function MobileTabBar() {
   const cities = searchParams.get("cities");
   const homeHref = cities ? `/?cities=${encodeURIComponent(cities)}` : "/";
   const shopsHref = cities ? `/shops?cities=${encodeURIComponent(cities)}` : "/shops";
+  const topHref = cities ? `/top?cities=${encodeURIComponent(cities)}` : "/top";
 
   const tabs = [
     { name: "Главная", href: homeHref, match: "/" as const, icon: Home },
+    { name: "Топ", href: topHref, match: "/top" as const, icon: Flame },
     { name: "Избранное", href: "/favorites", match: "/favorites" as const, icon: Heart },
     {
       name: "Корзина",

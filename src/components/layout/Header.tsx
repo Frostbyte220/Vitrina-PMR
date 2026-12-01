@@ -1,15 +1,16 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Flame } from "lucide-react";
 import Link from "next/link";
 import { SellerAuthButton } from "@/components/layout/SellerAuthButton";
 import { FavoritesButton } from "@/components/layout/FavoritesButton";
 import { CartButton } from "@/components/layout/CartButton";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, FormEvent } from "react";
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   
   const [query, setQuery] = useState("");
@@ -48,9 +49,23 @@ export function Header() {
           <Link
             href="/shops"
             prefetch={true}
-            className="hidden sm:inline-flex items-center text-sm font-medium text-text-muted hover:text-primary transition-colors"
+            className={`hidden sm:inline-flex items-center text-sm font-medium transition-colors ${
+              pathname === "/shops" ? "text-primary font-semibold" : "text-text-muted hover:text-primary"
+            }`}
           >
             Магазины
+          </Link>
+          <Link
+            href="/top"
+            prefetch={true}
+            className={`hidden sm:inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold transition-all ${
+              pathname === "/top"
+                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm"
+                : "bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100"
+            }`}
+          >
+            <Flame className={`h-3.5 w-3.5 ${pathname === "/top" ? "fill-current" : "fill-amber-500 text-amber-500"}`} />
+            <span>Топ недели</span>
           </Link>
         </div>
 
