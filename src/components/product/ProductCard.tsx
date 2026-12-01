@@ -126,10 +126,37 @@ export function ProductCard({ product, priority = false, activeCities }: Product
   const isPerfume = prod.category === "Парфюмерия" || (prod as any).categories?.includes("Парфюмерия");
   const isCosmetics = prod.category === "Косметика" || (prod as any).categories?.includes("Косметика");
   const isVolumeVariant = !isService && (isPerfume || isCosmetics || hasVariants);
-  const variantPrices = hasVariants
-    ? productVariants.map((v) => v.price).filter((p) => typeof p === "number" && p > 0)
+  const minPriceVariant = hasVariants
+    ? productVariants
+        .filter((v) => typeof v.price === "number" && v.price > 0)
+        .sort((a, b) => a.price - b.price)[0] || null
+    : null;
+  const minVariantPrice = minPriceVariant ? minPriceVariant.price : product.price;
+
+  // Считаем скидку: для обычных товаров — по oldPrice/price, для вариантов — максимальную скидку среди вариантов
+  const variantDiscounts = hasVariants
+    ? productVariants
+        .filter((v) => v.oldPrice && v.oldPrice > v.price && v.price > 0)
+        .map((v) => Math.round(((v.oldPrice! - v.price) / v.oldPrice!) * 100))
     : [];
-  const minVariantPrice = variantPrices.length > 0 ? Math.min(...variantPrices) : product.price;
+  const rootDiscount =
+    product.oldPrice && product.oldPrice > product.price && product.price > 0
+      ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
+      : 0;
+  const discountPercent = hasVariants
+    ? variantDiscounts.length > 0
+      ? Math.max(...variantDiscounts)
+      : rootDiscount
+    : rootDiscount;
+
+  const displayOldPrice = hasVariants
+    ? minPriceVariant?.oldPrice && minPriceVariant.oldPrice > minPriceVariant.price
+      ? minPriceVariant.oldPrice
+      : null
+    : product.oldPrice && product.oldPrice > product.price && product.price > 0
+      ? product.oldPrice
+      : null;
+  const hasPriceDiscount = Boolean(displayOldPrice);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -252,7 +279,7 @@ export function ProductCard({ product, priority = false, activeCities }: Product
       {/* 2. Фото товара + Кнопка Избранного + Бейдж ТОП и скидки */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface/50">
         <FavoriteButton productId={product.id} />
-        {(isActiveBoosted(prod.boostedUntil) || (product.oldPrice && product.oldPrice > product.price && product.price > 0)) && (
+        {(isActiveBoosted(prod.boostedUntil) || discountPercent > 0) && (
           <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1 pointer-events-none">
             {isActiveBoosted(prod.boostedUntil) && (
               <span className="inline-flex items-center gap-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md shadow-amber-500/30 tracking-tight">
@@ -260,9 +287,9 @@ export function ProductCard({ product, priority = false, activeCities }: Product
                 <span>ТОП</span>
               </span>
             )}
-            {product.oldPrice && product.oldPrice > product.price && product.price > 0 && (
+            {discountPercent > 0 && (
               <span className="inline-flex items-center rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-md shadow-rose-600/30 tracking-tight">
-                -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                -{discountPercent}%
               </span>
             )}
           </div>
@@ -303,12 +330,12 @@ export function ProductCard({ product, priority = false, activeCities }: Product
         <div>
           <div className="flex flex-col gap-0.5">
             <div className="flex items-baseline gap-2">
-              <span className={`text-lg font-bold ${product.oldPrice && product.oldPrice > product.price && product.price > 0 && !hasVariants ? "text-rose-600" : "text-primary"}`}>
+              <span className={`text-lg font-bold ${hasPriceDiscount ? "text-rose-600" : "text-primary"}`}>
                 {(hasVariants || isService) && minVariantPrice > 0 ? `от ${formatPrice(minVariantPrice)}` : formatPrice(hasVariants ? minVariantPrice : product.price)}
               </span>
-              {product.oldPrice && product.oldPrice > product.price && product.price > 0 && !hasVariants && (
+              {displayOldPrice && (
                 <span className="text-xs font-medium text-gray-400 line-through">
-                  {formatPrice(product.oldPrice)}
+                  {formatPrice(displayOldPrice)}
                 </span>
               )}
             </div>
