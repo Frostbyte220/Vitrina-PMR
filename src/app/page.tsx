@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { LogIn, LayoutDashboard, Store } from "lucide-react";
+import { LogIn, LayoutDashboard, Store, Flame } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { SearchInput, FilterBar } from "@/components/SearchAndFilter";
 import { FavoritesButton } from "@/components/layout/FavoritesButton";
@@ -43,6 +43,9 @@ export default async function HomePage({
   const shopsHref = params.cities
     ? `/shops?cities=${encodeURIComponent(params.cities)}`
     : "/shops";
+  const topHref = params.cities
+    ? `/top?cities=${encodeURIComponent(params.cities)}`
+    : "/top";
 
   // SSR: загружаем первую порцию товаров на сервере (для быстрого первого рендера)
   const { category, sub, q, page, sort, minPrice, maxPrice, cities, sizes, discount, availability } = params;
@@ -180,7 +183,19 @@ export default async function HomePage({
       />
       {/* Фирменный прелоадер при входе на главную страницу */}
       <HomePreloader />
-      
+
+      {/* Кнопка «Топ недели» в левом верхнем углу */}
+      <div className="absolute left-4 top-4 z-50 md:left-8 md:top-6">
+        <Link
+          href={topHref}
+          prefetch={true}
+          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-2.5 sm:px-5 text-xs sm:text-sm font-semibold text-amber-800 shadow-sm outline outline-1 outline-amber-200 transition-all hover:bg-amber-100 hover:shadow-md"
+        >
+          <Flame className="h-4 w-4 sm:h-5 sm:w-5 fill-amber-500 text-amber-500 shrink-0" />
+          <span>Топ недели</span>
+        </Link>
+      </div>
+
       {/* Контейнер для кнопок в правом верхнем углу */}
       <div className="absolute right-4 top-4 z-50 flex items-center gap-2 md:right-8 md:top-6 md:gap-3">
         {/* Кнопка Магазинов (десктоп) с сохранением фильтра городов */}
