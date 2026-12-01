@@ -34,6 +34,7 @@ export function ShopsNavTabs({ activeTab, citiesParam }: ShopsNavTabsProps) {
     <div className="inline-flex items-center rounded-full bg-gray-100 p-1 border border-gray-200/80">
       <Link
         href={`/shops${qs}`}
+        replace
         className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
           activeTab === "all"
             ? "bg-white text-gray-900 shadow-sm"
@@ -45,6 +46,7 @@ export function ShopsNavTabs({ activeTab, citiesParam }: ShopsNavTabsProps) {
       </Link>
       <Link
         href={`/top${qs}`}
+        replace
         className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
           activeTab === "top"
             ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm"

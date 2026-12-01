@@ -46,7 +46,7 @@ export function ShopCityFilter() {
       if (next.length === 0) params.delete("cities");
       else params.set("cities", next.join(","));
       const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [selectedCities, searchParams, router, pathname]
   );
@@ -55,7 +55,7 @@ export function ShopCityFilter() {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("cities");
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [searchParams, router, pathname]);
 
   const label =
