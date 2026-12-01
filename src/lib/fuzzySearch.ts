@@ -341,6 +341,7 @@ const productSelectFields = {
           telegram: true,
           viber: true,
           isVerified: true,
+          boostedUntil: true,
         },
       },
     },
@@ -356,6 +357,7 @@ const productSelectFields = {
       telegram: true,
       viber: true,
       isVerified: true,
+      boostedUntil: true,
     },
   },
 };

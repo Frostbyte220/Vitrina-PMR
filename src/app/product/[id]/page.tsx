@@ -438,6 +438,7 @@ const productCardSelect = {
       telegram: true,
       viber: true,
       isVerified: true,
+      boostedUntil: true,
     },
   },
   user: {
@@ -457,6 +458,7 @@ const productCardSelect = {
           telegram: true,
           viber: true,
           isVerified: true,
+          boostedUntil: true,
         },
       },
     },

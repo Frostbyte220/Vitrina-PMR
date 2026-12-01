@@ -101,6 +101,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
       coverUrl: true,
       cities: true,
       isVerified: true,
+      boostedUntil: true,
       telegram: true,
       viber: true,
       phone: true,
@@ -136,6 +137,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
     storeViber: store.viber,
     storePhone: store.phone,
     storeIsVerified: store.isVerified,
+    storeBoostedUntil: store.boostedUntil,
   };
 
   const [initialData, rawCategories, rawSubCategories] = await Promise.all([

@@ -15,6 +15,7 @@ export interface FetchShopProductsParams {
   storeViber?: string | null;
   storePhone?: string | null;
   storeIsVerified?: boolean;
+  storeBoostedUntil?: Date | string | null;
   category?: string;
   subCategory?: string;
   sort?: "newest" | "price_asc" | "price_desc" | "title_asc";
@@ -35,6 +36,7 @@ export async function fetchShopProducts(params: FetchShopProductsParams) {
     storeViber,
     storePhone,
     storeIsVerified = false,
+    storeBoostedUntil = null,
     category,
     subCategory,
     sort = "newest",
@@ -168,6 +170,7 @@ export async function fetchShopProducts(params: FetchShopProductsParams) {
         viber: storeViber,
         phone: storePhone,
         isVerified: storeIsVerified,
+        boostedUntil: storeBoostedUntil,
       },
     }));
 

@@ -41,6 +41,7 @@ export interface Product {
       viber?: string | null;
       phone?: string | null;
       isVerified?: boolean | null;
+      boostedUntil?: Date | string | null;
     } | null;
   } | null;
 
@@ -52,6 +53,7 @@ export interface Product {
     viber?: string | null;
     phone?: string | null;
     isVerified?: boolean | null;
+    boostedUntil?: Date | string | null;
   } | null;
 
   // Счетчики просмотров и переходов в контакты
