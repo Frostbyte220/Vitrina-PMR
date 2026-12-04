@@ -61,10 +61,27 @@ const GRADIENT_PRESETS = [
   { label: "Оранжевый", value: "from-amber-500 to-orange-600" },
   { label: "Синий", value: "from-blue-600 to-indigo-800" },
   { label: "Тёмный", value: "from-gray-800 to-gray-950" },
+  { label: "Бордово-золотой", value: "from-red-800 via-rose-800 to-amber-700" },
+  { label: "Малиновый", value: "from-pink-600 to-rose-700" },
+  { label: "Фуксия", value: "from-fuchsia-600 to-purple-800" },
+  { label: "Лавандовый", value: "from-indigo-500 to-purple-700" },
+  { label: "Бирюзовый", value: "from-teal-500 to-emerald-700" },
+  { label: "Небесный", value: "from-sky-500 to-blue-700" },
+  { label: "Циан", value: "from-cyan-500 to-teal-700" },
+  { label: "Коралловый", value: "from-orange-500 to-rose-600" },
+  { label: "Золотой", value: "from-yellow-500 via-amber-500 to-orange-600" },
+  { label: "Шоколадный", value: "from-amber-800 to-stone-900" },
+  { label: "Графитовый", value: "from-slate-700 to-slate-900" },
+  { label: "Хвойный", value: "from-green-700 via-emerald-800 to-teal-900" },
 ];
 
-const EMOJI_PRESETS = ["🏪", "👟", "💄", "👗", "⚡", "🔥", "🎁", "🏷️", "📱", "✨"];
-const LABEL_PRESETS = ["Реклама", "Акция", "Партнёр", "Новинка", "Скидка", "Топ"];
+const EMOJI_PRESETS = [
+  "🏪", "🛍️", "🎁", "🔥", "⚡", "✨", "🏷️", "💥",
+  "👗", "🧥", "👟", "👜", "💍", "👑", "🕶️", "💄",
+  "🧴", "🌸", "💐", "🎂", "🍫", "☕", "🍕", "🏠",
+  "🛋️", "📱", "🎧", "🚗", "⚽", "🧸", "🎄", "❄️",
+];
+const LABEL_PRESETS = ["Реклама", "Акция", "Партнёр", "Новинка", "Скидка", "Топ", "Хит", "Праздник"];
 
 export type StoreData = {
   id: string;
@@ -1524,7 +1541,7 @@ export function AdminClient({
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                   Цветовой градиент
                 </label>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div className="grid grid-cols-6 gap-2 sm:grid-cols-9">
                   {GRADIENT_PRESETS.map((gp) => (
                     <button
                       type="button"
@@ -1544,7 +1561,7 @@ export function AdminClient({
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Эмодзи-иконка
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-start gap-2">
                   <input
                     type="text"
                     placeholder="✨"
