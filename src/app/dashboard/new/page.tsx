@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import AddProductForm from "@/app/dashboard/AddProductForm";
+import { SellerTipsCard } from "@/components/dashboard/SellerTipsCard";
 
 export const metadata: Metadata = {
   title: "Добавить товар | Панель управления | E-Vitrina PMR",
@@ -39,6 +40,9 @@ export default async function NewProductPage() {
           <span>Назад к списку товаров</span>
         </Link>
       </div>
+
+      {/* Подсказки для продавцов */}
+      <SellerTipsCard className="mb-5" />
 
       {/* Карточка формы создания товара */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-8 shadow-xs">

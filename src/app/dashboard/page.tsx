@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { formatPrice } from "@/lib/utils";
+import { SellerTipsCard } from "@/components/dashboard/SellerTipsCard";
 
 export const metadata: Metadata = {
   title: "Главная | E-Vitrina PMR",
@@ -517,6 +518,9 @@ export default async function DashboardHomePage() {
           )}
         </div>
       )}
+
+      {/* ── Подсказки для продавцов ────────────────────────────────────── */}
+      <SellerTipsCard defaultOpen={totalProducts === 0} />
 
       {/* ── Баннер статуса магазина ────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-purple-50 via-pink-50 to-amber-50 rounded-2xl border border-purple-100/60 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
