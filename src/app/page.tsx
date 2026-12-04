@@ -15,6 +15,13 @@ import { AdBannerCarousel } from "@/components/ads/AdBannerCarousel";
 import { RecentlyViewedSection } from "@/components/product/RecentlyViewedSection";
 import { HomePreloader } from "@/components/ui/HomePreloader";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
+import { isNewYearThemeActive } from "@/lib/seasonal";
+import {
+  NewYearGarland,
+  NewYearSnowBackground,
+  SantaHatIcon,
+  GoldStarIcon,
+} from "@/components/seasonal/NewYearDecor";
 
 // Мета-теги для SEO главной страницы
 export const metadata: Metadata = {
@@ -40,6 +47,7 @@ export default async function HomePage({
   const session = await getServerSession(authOptions);
   const params  = await searchParams;
   const banners = await getBanners();
+  const isNewYear = isNewYearThemeActive();
   const shopsHref = params.cities
     ? `/shops?cities=${encodeURIComponent(params.cities)}`
     : "/shops";
@@ -189,7 +197,11 @@ export default async function HomePage({
         <Link
           href={topHref}
           prefetch={true}
-          className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-2.5 sm:px-5 text-xs sm:text-sm font-semibold text-amber-800 shadow-sm outline outline-1 outline-amber-200 transition-all hover:bg-amber-100 hover:shadow-md"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 sm:px-5 text-xs sm:text-sm font-semibold text-amber-800 shadow-sm outline outline-1 transition-all hover:bg-amber-100 hover:shadow-md ${
+            isNewYear
+              ? "bg-amber-50/90 backdrop-blur-sm outline-amber-300/80"
+              : "bg-amber-50 outline-amber-200"
+          }`}
         >
           <Flame className="h-4 w-4 sm:h-5 sm:w-5 fill-amber-500 text-amber-500 shrink-0" />
           <span>Топ недели</span>
@@ -237,10 +249,28 @@ export default async function HomePage({
       </div>
 
       {/* Шапка сайта / Бренд */}
-      <section className="bg-white px-4 pt-7 pb-5 shadow-2xs sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center mt-7 sm:mt-0">
-          <h1 className="text-3xl font-extrabold tracking-tight text-rose-800 sm:text-4xl">
+      <section
+        className={`relative overflow-hidden px-4 pt-7 pb-5 shadow-2xs sm:px-6 lg:px-8 ${
+          isNewYear
+            ? "bg-gradient-to-b from-slate-200/85 via-sky-50/75 to-white"
+            : "bg-white"
+        }`}
+      >
+        {isNewYear && (
+          <>
+            <NewYearSnowBackground />
+            <NewYearGarland />
+          </>
+        )}
+        <div className="relative z-20 mx-auto max-w-2xl text-center mt-8 sm:mt-0">
+          <h1 className="relative inline-block text-3xl font-extrabold tracking-tight text-rose-800 sm:text-4xl">
+            {isNewYear && (
+              <SantaHatIcon className="absolute -left-3.5 -top-3.5 h-7 w-7 sm:-left-4 sm:-top-4 sm:h-8 sm:w-8 -rotate-12 drop-shadow-sm" />
+            )}
             E-Vitrina PMR
+            {isNewYear && (
+              <GoldStarIcon className="absolute -right-4 -top-2 h-4 w-4 sm:-right-5 sm:-top-2.5 sm:h-5 sm:w-5 drop-shadow-xs" />
+            )}
           </h1>
           <p className="mt-1.5 text-sm text-gray-500">
             Единая витрина локальных магазинов Приднестровья
@@ -250,13 +280,13 @@ export default async function HomePage({
 
       {/* Рекламная карусель — Баннер #1 (увеличен по высоте) */}
       <div className="mt-4 sm:mt-5">
-        <AdBannerCarousel banners={banners} />
+        <AdBannerCarousel banners={banners} isNewYear={isNewYear} />
       </div>
 
       {/* Поисковая строка (сразу под баннером) */}
       <div className="relative z-40 mt-4 sm:mt-5">
         <React.Suspense fallback={<div className="mx-auto max-w-2xl px-4 h-12 w-full animate-pulse rounded-full bg-white shadow-sm" />}>
-          <SearchInput />
+          <SearchInput isNewYear={isNewYear} />
         </React.Suspense>
       </div>
 

@@ -5,14 +5,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ExternalLink, Store, Megaphone } from "lucide-react";
 import { BannerItem, FALLBACK_BANNERS } from "@/lib/banners";
+import { NewYearBannerDecor, NewYearStoreGiftIllustration } from "@/components/seasonal/NewYearDecor";
 
 const INTERVAL_MS = 4500;
 
 interface AdBannerCarouselProps {
   banners?: BannerItem[];
+  isNewYear?: boolean;
 }
 
-export function AdBannerCarousel({ banners }: AdBannerCarouselProps) {
+export function AdBannerCarousel({ banners, isNewYear = false }: AdBannerCarouselProps) {
   const slides = banners && banners.length > 0 ? banners : FALLBACK_BANNERS;
 
   const [current, setCurrent] = useState(0);
@@ -103,8 +105,13 @@ export function AdBannerCarousel({ banners }: AdBannerCarouselProps) {
         <div className="relative group">
           {/* ── Слайд ── */}
           <div
-            className={`ad-banner-shimmer relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br ${slide.bg || "from-rose-600 to-rose-800"} shadow-xl ring-1 ring-black/5 min-h-[210px] sm:min-h-[250px] md:min-h-[280px] flex flex-col justify-center`}
+            className={`ad-banner-shimmer relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br ${
+              isNewYear && (!slide.bg || slide.bg.includes("from-rose"))
+                ? "from-[#7f1d1d] via-[#991b1b] to-[#b45309]"
+                : slide.bg || "from-rose-600 to-rose-800"
+            } shadow-xl ring-1 ring-black/5 min-h-[210px] sm:min-h-[250px] md:min-h-[280px] flex flex-col justify-center`}
           >
+            {isNewYear && <NewYearBannerDecor />}
             {/* Декоративные фоновые круги */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
               <div className="absolute -right-12 -top-12 w-80 h-80 rounded-full bg-white/[0.07]" />
@@ -183,12 +190,16 @@ export function AdBannerCarousel({ banners }: AdBannerCarouselProps) {
                   </div>
                 </div>
 
-                {/* Правая часть: эмодзи — крупнее */}
+                {/* Правая часть: эмодзи — крупнее (или новогодний магазин-подарок) */}
                 {slide.emoji && (
                   <div className="flex-shrink-0 flex items-center justify-center select-none w-24 sm:w-36 md:w-44">
-                    <span className="ad-emoji-float text-7xl sm:text-8xl md:text-9xl drop-shadow-xl">
-                      {slide.emoji}
-                    </span>
+                    {isNewYear && slide.emoji === "🏪" ? (
+                      <NewYearStoreGiftIllustration />
+                    ) : (
+                      <span className="ad-emoji-float text-7xl sm:text-8xl md:text-9xl drop-shadow-xl">
+                        {slide.emoji}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>

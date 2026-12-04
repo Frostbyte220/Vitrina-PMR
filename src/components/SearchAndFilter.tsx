@@ -45,7 +45,7 @@ const CITIES = [
 // 1. ПОИСКОВАЯ СТРОКА С «ЖИВЫМ» АВТОКОМПЛИТОМ И ИСТОРИЕЙ ПОИСКА
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function SearchInput({ className = "" }: { className?: string }) {
+export function SearchInput({ className = "", isNewYear = false }: { className?: string; isNewYear?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -235,7 +235,11 @@ export function SearchInput({ className = "" }: { className?: string }) {
             }}
             onFocus={() => setShowSuggestions(true)}
             placeholder="Искать одежду, бенто-торты, детские вещи..."
-            className="w-full rounded-full border border-gray-200/90 bg-white py-3.5 sm:py-4 pl-12 pr-24 sm:pr-28 text-sm sm:text-base text-gray-900 shadow-sm hover:shadow-md focus:shadow-md outline-none transition-all focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+            className={`w-full rounded-full border py-3.5 sm:py-4 pl-12 pr-24 sm:pr-28 text-sm sm:text-base text-gray-900 shadow-sm hover:shadow-md focus:shadow-md outline-none transition-all focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 ${
+              isNewYear
+                ? "border-sky-200/90 bg-gradient-to-r from-white via-sky-50/40 to-white"
+                : "border-gray-200/90 bg-white"
+            }`}
           />
           {isPending || isDebouncing ? (
             <Loader2 className="absolute left-4 h-5 w-5 animate-spin text-rose-500" />
