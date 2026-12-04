@@ -4,17 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { MapPin, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const CITIES = [
-  "Тирасполь",
-  "Бендеры",
-  "Рыбница",
-  "Дубоссары",
-  "Григориополь",
-  "Слободзея",
-  "Каменка",
-  "Днестровск",
-];
+import { PMR_CITIES as CITIES } from "@/lib/constants/cities";
 
 export function ShopCityFilter() {
   const router = useRouter();

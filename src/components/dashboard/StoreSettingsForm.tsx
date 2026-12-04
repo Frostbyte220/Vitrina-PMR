@@ -21,17 +21,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-
-const CITIES = [
-  "Тирасполь",
-  "Бендеры",
-  "Рыбница",
-  "Дубоссары",
-  "Григориополь",
-  "Слободзея",
-  "Каменка",
-  "Днестровск",
-];
+import { PMR_CITIES as CITIES } from "@/lib/constants/cities";
 
 type StoreFormData = {
   name: string;

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { HIDDEN_STORE_PRISMA_NOT, isHiddenStore } from "@/lib/storeFilter";
 import { ALL_CATEGORIES } from "@/lib/constants/categories";
+import { PMR_CITIES } from "@/lib/constants/cities";
 
 // Динамическое обновление sitemap: ревалидация каждый час (ISR).
 // Это гарантирует, что новые товары и магазины всегда попадают в Google и Яндекс без повторного деплоя!
@@ -11,18 +12,6 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   "https://www.e-vitrina.com";
-
-// Города Приднестровья для регионального SEO
-const PMR_CITIES = [
-  "Тирасполь",
-  "Бендеры",
-  "Рыбница",
-  "Дубоссары",
-  "Слободзея",
-  "Днестровск",
-  "Григориополь",
-  "Каменка",
-];
 
 // Размеры, для которых создаём отдельные URL в sitemap
 const CLOTHING_SIZES_SEO = ["XS", "S", "M", "L", "XL", "2XL", "42", "44", "46", "48", "50"];

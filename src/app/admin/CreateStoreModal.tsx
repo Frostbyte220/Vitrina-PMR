@@ -22,17 +22,7 @@ import {
   QuickCreateStoreSuccess,
 } from "./actions";
 import { StoreData } from "./AdminClient";
-
-const PMR_CITIES = [
-  "Тирасполь",
-  "Бендеры",
-  "Рыбница",
-  "Дубоссары",
-  "Григориополь",
-  "Слободзея",
-  "Каменка",
-  "Днестровск",
-];
+import { PMR_CITIES } from "@/lib/constants/cities";
 
 interface CreateStoreModalProps {
   isOpen: boolean;

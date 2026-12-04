@@ -12,6 +12,7 @@ import { CLOTHING_SIZES, SHOE_SIZES } from "@/lib/validations/product";
 import { SUBCATEGORIES_MAP } from "@/lib/constants/categories";
 import { useCatalogFilterStore } from "@/store/useCatalogFilterStore";
 import { CatalogMegaMenu } from "@/components/home/CatalogMegaMenu";
+import { PMR_CITIES as CITIES } from "@/lib/constants/cities";
 
 const SORT_OPTIONS = [
   { value: "newest",     label: "Сначала новые",       Icon: ArrowUpDown },
@@ -29,17 +30,6 @@ const PRICE_PRESETS = [
   { label: "500 – 1 500 Руб", min: "500", max: "1500" },
   { label: "от 1 500 Руб", min: "1500", max: "" },
 ] as const;
-
-const CITIES = [
-  "Тирасполь",
-  "Бендеры",
-  "Рыбница",
-  "Дубоссары",
-  "Григориополь",
-  "Слободзея",
-  "Каменка",
-  "Днестровск",
-];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. ПОИСКОВАЯ СТРОКА С «ЖИВЫМ» АВТОКОМПЛИТОМ И ИСТОРИЕЙ ПОИСКА
