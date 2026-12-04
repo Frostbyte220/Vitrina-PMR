@@ -1,64 +1,6 @@
 import React from "react";
 
 /**
- * Генерирует реалистичные хвойные иголки вдоль кривой ветки.
- */
-function buildPineNeedles(
-  points: { x: number; y: number; angle: number }[],
-  seedOffset: number
-) {
-  const needles: {
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-    color: string;
-    width: number;
-  }[] = [];
-
-  const colors = ["#052e16", "#064e3b", "#14532d", "#166534", "#15803d"];
-
-  points.forEach((pt, i) => {
-    for (let k = -3; k <= 3; k++) {
-      const idx = i * 7 + k + seedOffset;
-      const spread = k * 0.34 + ((idx % 5) - 2) * 0.08;
-      const dir = pt.angle + spread + (k >= 0 ? 0.55 : -0.55);
-      const len = 14 + (idx % 4) * 3.5;
-      needles.push({
-        x1: pt.x,
-        y1: pt.y,
-        x2: Number((pt.x + Math.cos(dir) * len).toFixed(1)),
-        y2: Number((pt.y + Math.sin(dir) * len).toFixed(1)),
-        color: colors[Math.abs(idx) % colors.length],
-        width: k === 0 ? 2 : 1.5,
-      });
-    }
-  });
-
-  return needles;
-}
-
-const LEFT_BRANCH_POINTS = [
-  { x: -4, y: 4, angle: 0.25 },
-  { x: 18, y: 10, angle: 0.2 },
-  { x: 42, y: 15, angle: 0.16 },
-  { x: 68, y: 19, angle: 0.1 },
-  { x: 96, y: 21, angle: 0.06 },
-  { x: 124, y: 20, angle: 0.02 },
-  { x: 152, y: 18, angle: -0.04 },
-  { x: 180, y: 14, angle: -0.08 },
-  { x: 208, y: 10, angle: -0.1 },
-  { x: 236, y: 6, angle: -0.12 },
-  { x: 264, y: 3, angle: -0.14 },
-  { x: 292, y: 0, angle: -0.16 },
-  { x: 28, y: 28, angle: 0.45 },
-  { x: 54, y: 36, angle: 0.35 },
-  { x: 84, y: 34, angle: 0.2 },
-];
-
-const LEFT_NEEDLES = buildPineNeedles(LEFT_BRANCH_POINTS, 11);
-
-/**
  * Детальная 6-лучевая снежинка.
  */
 function CrystalSnowflake({
@@ -144,204 +86,80 @@ export function NewYearSnowBackground() {
 }
 
 /**
- * Верхняя реалистичная хвойная гирлянда с пушистыми иголками, огоньками и шарами.
- */
-export function NewYearGarland() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-x-0 top-0 h-28 overflow-hidden select-none z-10"
-      aria-hidden="true"
-    >
-      {/* Единая гирлянда для плавного перехода на десктопе и мобильных */}
-      <svg
-        className="absolute left-0 top-0 h-28 w-[340px] sm:w-[440px] md:w-[500px]"
-        viewBox="0 0 340 105"
-        preserveAspectRatio="xMinYMin meet"
-        fill="none"
-      >
-        <defs>
-          <radialGradient id="fairyGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="30%" stopColor="#fef08a" />
-            <stop offset="65%" stopColor="#facc15" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#facc15" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="goldBauble" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#fef9c3" />
-            <stop offset="45%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#78350f" />
-          </radialGradient>
-          <radialGradient id="redBauble" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#fecaca" />
-            <stop offset="45%" stopColor="#dc2626" />
-            <stop offset="100%" stopColor="#7f1d1d" />
-          </radialGradient>
-        </defs>
-
-        {/* Слой хвойных иголок */}
-        <g strokeLinecap="round">
-          {LEFT_NEEDLES.map((n, i) => (
-            <line
-              key={i}
-              x1={n.x1}
-              y1={n.y1}
-              x2={n.x2}
-              y2={n.y2}
-              stroke={n.color}
-              strokeWidth={n.width}
-            />
-          ))}
-        </g>
-
-        {/* Ёлочные шары */}
-        <g>
-          <line x1="158" y1="18" x2="158" y2="38" stroke="#d97706" strokeWidth="1.2" />
-          <rect x="155" y="36" width="6" height="3.5" rx="1" fill="#fbbf24" />
-          <circle cx="158" cy="48" r="9.5" fill="url(#goldBauble)" />
-          <ellipse cx="155" cy="44" rx="2.5" ry="1.5" fill="#ffffff" opacity="0.65" transform="rotate(-25 155 44)" />
-
-          <line x1="74" y1="24" x2="74" y2="42" stroke="#d97706" strokeWidth="1.1" />
-          <rect x="71.5" y="40" width="5" height="3" rx="1" fill="#fbbf24" />
-          <circle cx="74" cy="50" r="7.5" fill="url(#redBauble)" />
-          <ellipse cx="71.5" cy="47" rx="2" ry="1.2" fill="#ffffff" opacity="0.65" transform="rotate(-25 71.5 47)" />
-        </g>
-
-        {/* Тёплая гирлянда-огоньки */}
-        {[
-          { x: 18, y: 16, r: 12 },
-          { x: 52, y: 24, r: 11 },
-          { x: 96, y: 22, r: 13 },
-          { x: 136, y: 20, r: 11 },
-          { x: 192, y: 15, r: 12 },
-          { x: 242, y: 9, r: 10 },
-          { x: 290, y: 4, r: 9 },
-        ].map((l, idx) => (
-          <g key={idx}>
-            <circle cx={l.x} cy={l.y} r={l.r} fill="url(#fairyGlow)" />
-            <circle cx={l.x} cy={l.y} r={3.2} fill="#fffbeb" />
-          </g>
-        ))}
-      </svg>
-
-      {/* Правая зеркальная ветка */}
-      <svg
-        className="absolute right-0 top-0 h-28 w-[340px] sm:w-[440px] md:w-[500px] -scale-x-100"
-        viewBox="0 0 340 105"
-        preserveAspectRatio="xMinYMin meet"
-        fill="none"
-      >
-        <g strokeLinecap="round">
-          {LEFT_NEEDLES.map((n, i) => (
-            <line
-              key={i}
-              x1={n.x1}
-              y1={n.y1}
-              x2={n.x2}
-              y2={n.y2}
-              stroke={n.color}
-              strokeWidth={n.width}
-            />
-          ))}
-        </g>
-
-        {/* На правой ветке — золотой и красный шары в другом порядке */}
-        <g>
-          <line x1="158" y1="18" x2="158" y2="37" stroke="#d97706" strokeWidth="1.2" />
-          <rect x="155" y="35" width="6" height="3.5" rx="1" fill="#fbbf24" />
-          <circle cx="158" cy="47" r="9" fill="url(#redBauble)" />
-          <ellipse cx="155" cy="43" rx="2.5" ry="1.5" fill="#ffffff" opacity="0.65" transform="rotate(-25 155 43)" />
-
-          <line x1="88" y1="24" x2="88" y2="41" stroke="#d97706" strokeWidth="1.1" />
-          <rect x="85.5" y="39" width="5" height="3" rx="1" fill="#fbbf24" />
-          <circle cx="88" cy="49" r="7.5" fill="url(#goldBauble)" />
-          <ellipse cx="85.5" cy="46" rx="2" ry="1.2" fill="#ffffff" opacity="0.65" transform="rotate(-25 85.5 46)" />
-        </g>
-
-        {[
-          { x: 22, y: 15, r: 12 },
-          { x: 60, y: 24, r: 11 },
-          { x: 108, y: 22, r: 13 },
-          { x: 146, y: 19, r: 11 },
-          { x: 198, y: 14, r: 12 },
-          { x: 248, y: 8, r: 10 },
-          { x: 294, y: 4, r: 9 },
-        ].map((l, idx) => (
-          <g key={idx}>
-            <circle cx={l.x} cy={l.y} r={l.r} fill="url(#fairyGlow)" />
-            <circle cx={l.x} cy={l.y} r={3.2} fill="#fffbeb" />
-          </g>
-        ))}
-      </svg>
-
-      {/* Центральная нить тёплых огоньков для широких экранов */}
-      <svg
-        className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-0 h-14 w-[480px]"
-        viewBox="0 0 480 56"
-        fill="none"
-      >
-        <path
-          d="M0 2 Q240 16 480 2"
-          stroke="#14532d"
-          strokeWidth="2.5"
-          strokeOpacity="0.6"
-        />
-        {[65, 130, 195, 240, 285, 350, 415].map((cx, idx) => (
-          <g key={idx}>
-            <circle cx={cx} cy={9 + (idx === 3 ? 2 : 0)} r="9" fill="url(#fairyGlow)" />
-            <circle cx={cx} cy={9 + (idx === 3 ? 2 : 0)} r="2.5" fill="#fffbeb" />
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/**
- * Объёмная шапка Санты для буквы «E» в логотипе.
+ * Объёмная шапка Санты, плотно сидящая на верхней грани буквы «E» со свисающим влево помпоном.
  */
 export function SantaHatIcon({ className = "" }: { className?: string }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 48 44"
+      viewBox="0 0 48 40"
       fill="none"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="hatRed" x1="8" y1="6" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+        <linearGradient id="hatRed" x1="36" y1="6" x2="10" y2="28" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#ef4444" />
           <stop offset="55%" stopColor="#dc2626" />
           <stop offset="100%" stopColor="#991b1b" />
         </linearGradient>
+        <linearGradient id="furBrim" x1="14" y1="26" x2="44" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#e2e8f0" />
+        </linearGradient>
       </defs>
-      {/* Лёгкая тень на букву */}
-      <ellipse cx="20" cy="34" rx="14" ry="3.5" fill="#000000" opacity="0.12" />
-      {/* Свисающий хвост колпака */}
+
+      {/* Мягкая тень на букву «E» под отворотом */}
+      <ellipse cx="29" cy="34.5" rx="13" ry="2.6" fill="#450a0a" opacity="0.22" />
+
+      {/* Свисающий влево кончик колпака (задний план, чуть темнее) */}
       <path
-        d="M9 27 C10 11, 23 3, 38 9 C41 10, 42 15, 39 19 C35 16, 32 18, 32 27 Z"
+        d="M21 15 C14 12, 8 15, 8 21 L15 22 C16 19, 18 17, 21 17 Z"
+        fill="#991b1b"
+      />
+
+      {/* Основной конус красного колпака */}
+      <path
+        d="M16 27 C16 14, 22 6, 30 6 C37 6, 42 15, 42 25 Z"
         fill="url(#hatRed)"
       />
-      {/* Складка на ткани */}
+
+      {/* Верхний изгиб, переходящий налево */}
       <path
-        d="M15 24 C17 14, 24 9, 34 11"
-        stroke="#fca5a5"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.45"
+        d="M31 6.5 C23 5, 13 8, 8.5 18.5 C12 16, 17 15, 22 17 C24 12, 27 8, 31 6.5 Z"
+        fill="url(#hatRed)"
       />
-      {/* Пушистый белый отворот */}
+
+      {/* Световой блик на складке */}
+      <path
+        d="M15 11 C20 7.5, 27 7.5, 33 10.5"
+        stroke="#fca5a5"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* Пушистый белый отворот, сидящий прямо на верхней перекладине «E» */}
       <rect
-        x="5"
-        y="24"
-        width="29"
-        height="9"
-        rx="4.5"
+        x="14"
+        y="25"
+        width="30"
+        height="8.5"
+        rx="4.25"
+        transform="rotate(-6 29 29.25)"
+        fill="url(#furBrim)"
+        stroke="#cbd5e1"
+        strokeWidth="0.9"
+      />
+
+      {/* Помпон слева */}
+      <circle
+        cx="8"
+        cy="21"
+        r="4.5"
         fill="#ffffff"
         stroke="#cbd5e1"
-        strokeWidth="1"
+        strokeWidth="0.9"
       />
-      {/* Пушистый помпон */}
-      <circle cx="40" cy="15" r="4.8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.9" />
     </svg>
   );
 }

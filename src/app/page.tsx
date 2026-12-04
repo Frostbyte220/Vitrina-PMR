@@ -17,7 +17,6 @@ import { HomePreloader } from "@/components/ui/HomePreloader";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
 import { isNewYearThemeActive } from "@/lib/seasonal";
 import {
-  NewYearGarland,
   NewYearSnowBackground,
   SantaHatIcon,
   GoldStarIcon,
@@ -250,26 +249,26 @@ export default async function HomePage({
 
       {/* Шапка сайта / Бренд */}
       <section
-        className={`relative overflow-hidden px-4 pt-7 pb-6 shadow-2xs sm:px-6 lg:px-8 ${
+        className={`relative overflow-hidden px-4 pt-8 pb-6 shadow-2xs sm:px-6 lg:px-8 ${
           isNewYear
             ? "bg-gradient-to-b from-slate-300/75 via-slate-100/85 to-slate-50/70"
             : "bg-white"
         }`}
       >
-        {isNewYear && (
-          <>
-            <NewYearSnowBackground />
-            <NewYearGarland />
-          </>
-        )}
+        {isNewYear && <NewYearSnowBackground />}
         <div className="relative z-20 mx-auto max-w-2xl text-center mt-8 sm:mt-0">
-          <h1 className="relative inline-block text-3xl font-extrabold tracking-tight text-rose-800 sm:text-4xl">
-            {isNewYear && (
-              <SantaHatIcon className="absolute -left-4 -top-4 h-8 w-8 sm:-left-5 sm:-top-5 sm:h-9 sm:w-9 -rotate-12 drop-shadow-sm" />
+          <h1 className="relative inline-block text-3xl font-extrabold leading-none tracking-tight text-rose-800 sm:text-4xl">
+            {isNewYear ? (
+              <span className="relative inline-block">
+                <SantaHatIcon className="pointer-events-none absolute -left-3 -top-4 h-7 w-8 sm:-left-3.5 sm:-top-5 sm:h-8 sm:w-9 drop-shadow-sm" />
+                E
+              </span>
+            ) : (
+              "E"
             )}
-            E-Vitrina PMR
+            -Vitrina PMR
             {isNewYear && (
-              <GoldStarIcon className="absolute -right-4 -top-2.5 h-4 w-4 sm:-right-5 sm:-top-3 sm:h-5 sm:w-5 drop-shadow-xs" />
+              <GoldStarIcon className="pointer-events-none absolute -right-4 -top-2 h-4 w-4 sm:-right-5 sm:-top-2.5 sm:h-5 sm:w-5 drop-shadow-xs" />
             )}
           </h1>
           <p className="mt-1.5 text-sm text-gray-500">
