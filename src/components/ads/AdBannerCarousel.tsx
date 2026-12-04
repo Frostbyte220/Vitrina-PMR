@@ -107,7 +107,7 @@ export function AdBannerCarousel({ banners, isNewYear = false }: AdBannerCarouse
           <div
             className={`ad-banner-shimmer relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br ${
               isNewYear && (!slide.bg || slide.bg.includes("from-rose"))
-                ? "from-[#7f1d1d] via-[#991b1b] to-[#b45309]"
+                ? "from-[#5c0b16] via-[#881337] to-[#b45309]"
                 : slide.bg || "from-rose-600 to-rose-800"
             } shadow-xl ring-1 ring-black/5 min-h-[210px] sm:min-h-[250px] md:min-h-[280px] flex flex-col justify-center`}
           >

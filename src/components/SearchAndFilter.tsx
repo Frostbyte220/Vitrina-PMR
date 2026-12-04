@@ -226,6 +226,34 @@ export function SearchInput({ className = "", isNewYear = false }: { className?:
     <div className={`relative mx-auto max-w-2xl px-4 sm:px-0 z-40 ${className}`}>
       <form ref={searchRef} onSubmit={handleSearch} className="relative">
         <div className="relative flex items-center">
+          {isNewYear && (
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full rounded-full opacity-35"
+              viewBox="0 0 600 56"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+              aria-hidden="true"
+            >
+              {[
+                { x: 115, y: 16, s: 0.65 },
+                { x: 195, y: 40, s: 0.5 },
+                { x: 350, y: 15, s: 0.6 },
+                { x: 470, y: 38, s: 0.7 },
+              ].map((f, idx) => (
+                <g
+                  key={idx}
+                  transform={`translate(${f.x}, ${f.y}) scale(${f.s})`}
+                  stroke="#cbd5e1"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                >
+                  <line x1="0" y1="-10" x2="0" y2="10" />
+                  <line x1="-8.6" y1="-5" x2="8.6" y2="5" />
+                  <line x1="-8.6" y1="5" x2="8.6" y2="-5" />
+                </g>
+              ))}
+            </svg>
+          )}
           <input
             type="text"
             value={searchQuery}
