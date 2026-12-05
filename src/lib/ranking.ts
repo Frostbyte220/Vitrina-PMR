@@ -119,3 +119,52 @@ export function applyTopBoostRanking<T extends RankableItem>(
   const rest = items.filter((item) => !pinnedIds.has(item.id));
   return [...pinnedTop, ...rest];
 }
+
+/**
+ * Возвращает подборку «Товары недели»: сначала товары с личным boostedUntil,
+ * затем товары магазинов с активным boostedUntil (с учётом лимита на магазин).
+ */
+export function getWeeklyTopProducts<
+  T extends RankableItem & {
+    store?: { boostedUntil?: Date | string | null } | null;
+    user?: { store?: { boostedUntil?: Date | string | null } | null } | null;
+  }
+>(
+  items: T[],
+  options?: { maxTotal?: number; maxPerStore?: number; now?: number }
+): T[] {
+  const maxTotal = options?.maxTotal ?? 4;
+  const maxPerStore = options?.maxPerStore ?? 1;
+  const now = options?.now ?? Date.now();
+
+  const productBoosted = items
+    .filter((item) => isActiveBoosted(item.boostedUntil, now))
+    .sort((a, b) => getEffectiveBumpTime(b) - getEffectiveBumpTime(a));
+
+  const storeBoosted = items
+    .filter(
+      (item) =>
+        !isActiveBoosted(item.boostedUntil, now) &&
+        isActiveBoosted(
+          item.store?.boostedUntil || item.user?.store?.boostedUntil,
+          now
+        )
+    )
+    .sort((a, b) => getEffectiveBumpTime(b) - getEffectiveBumpTime(a));
+
+  const candidates = [...productBoosted, ...storeBoosted];
+  const result: T[] = [];
+  const storeCounts = new Map<string, number>();
+
+  for (const item of candidates) {
+    if (result.length >= maxTotal) break;
+    const key = resolveStoreDiversityKey(item);
+    const count = storeCounts.get(key) ?? 0;
+    if (count < maxPerStore) {
+      result.push(item);
+      storeCounts.set(key, count + 1);
+    }
+  }
+
+  return result;
+}

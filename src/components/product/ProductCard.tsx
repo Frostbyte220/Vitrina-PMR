@@ -229,11 +229,19 @@ export function ProductCard({ product, priority = false, activeCities }: Product
     handleAddToCart(e);
   };
 
+  const isTopOfWeek =
+    isActiveBoosted(prod.boostedUntil) ||
+    isActiveBoosted(prod.store?.boostedUntil || prod.user?.store?.boostedUntil);
+
   return (
     <div
       onMouseEnter={() => router.prefetch(`/product/${product.id}`)}
       onTouchStart={() => router.prefetch(`/product/${product.id}`)}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white border border-gray-100 md:transition-all md:duration-300 md:hover:-translate-y-1 md:hover:shadow-xl cv-auto"
+      className={`group flex flex-col overflow-hidden rounded-2xl bg-white border md:transition-all md:duration-300 md:hover:-translate-y-1 md:hover:shadow-xl cv-auto ${
+        isTopOfWeek
+          ? "border-amber-300/90 ring-1 ring-amber-200/70"
+          : "border-gray-100"
+      }`}
     >
       
       {/* 1. Шапка продавца */}
@@ -279,9 +287,9 @@ export function ProductCard({ product, priority = false, activeCities }: Product
       {/* 2. Фото товара + Кнопка Избранного + Бейдж ТОП и скидки */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface/50">
         <FavoriteButton productId={product.id} />
-        {(isActiveBoosted(prod.boostedUntil) || isActiveBoosted(prod.store?.boostedUntil || prod.user?.store?.boostedUntil) || discountPercent > 0) && (
+        {(isTopOfWeek || discountPercent > 0) && (
           <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1 pointer-events-none">
-            {(isActiveBoosted(prod.boostedUntil) || isActiveBoosted(prod.store?.boostedUntil || prod.user?.store?.boostedUntil)) && (
+            {isTopOfWeek && (
               <span className="inline-flex items-center gap-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md shadow-amber-500/30 tracking-tight">
                 <Flame className="h-3 w-3 fill-current" />
                 <span>ТОП недели</span>

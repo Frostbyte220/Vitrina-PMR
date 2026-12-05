@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Pagination } from "@/components/Pagination";
-import { Loader2 } from "lucide-react";
+import { Loader2, Flame } from "lucide-react";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
 import { BRAND_SYNONYMS, fuzzyMatchText } from "@/lib/searchUtils";
 import { useCatalogFilterStore } from "@/store/useCatalogFilterStore";
-import { applyTopBoostRanking, getEffectiveBumpTime } from "@/lib/ranking";
+import { applyTopBoostRanking, getEffectiveBumpTime, getWeeklyTopProducts } from "@/lib/ranking";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -374,8 +375,51 @@ export function ProductCatalogClient({
     return "По вашим фильтрам ничего не найдено";
   }
 
+  const weeklyTopProducts = useMemo(() => {
+    if (hasFilters || page !== 1) return [];
+    return getWeeklyTopProducts(pool, { maxTotal: 4, maxPerStore: 1 });
+  }, [pool, hasFilters, page]);
+
   return (
     <div className="relative min-h-[500px]">
+      {/* Витрина «Товары недели» на первой странице без фильтров */}
+      {weeklyTopProducts.length > 0 && (
+        <section
+          aria-label="Товары недели"
+          className="mb-8 rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50/75 via-white to-orange-50/40 p-3.5 sm:p-5 shadow-2xs"
+        >
+          <div className="mb-3.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs">
+                <Flame className="h-4 w-4 fill-current" />
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold text-gray-900">
+                Товары недели
+              </h2>
+              <span className="hidden sm:inline-flex items-center rounded-full bg-amber-100/90 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                Выбор витрины
+              </span>
+            </div>
+            <Link
+              href="/top"
+              prefetch={true}
+              className="text-xs sm:text-sm font-semibold text-amber-700 hover:text-amber-900 transition-colors whitespace-nowrap"
+            >
+              ТОП-магазины →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+            {weeklyTopProducts.map((product, i) => (
+              <ProductCard
+                key={`weekly-${product.id}`}
+                product={product as any}
+                priority={i < 4}
+                activeCities={selectedCities}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {/* Фоновый индикатор только при глубоком серверном поиске */}
       {isFetchingFallback && (
         <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-6 pointer-events-none">
