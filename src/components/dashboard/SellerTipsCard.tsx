@@ -9,6 +9,7 @@ import {
   Layers,
   Sparkles,
   ArrowUpCircle,
+  Flame,
 } from "lucide-react";
 
 interface SellerTipsCardProps {
@@ -46,7 +47,7 @@ export function SellerTipsCard({
               Подсказки для продавцов: как добавлять товары
             </h2>
             <p className="text-xs text-gray-500 truncate">
-              Пошаговая инструкция, договорная цена и категории с разным объёмом
+              Добавление товаров, вариативные объёмы, «ТОП недели» и «Товары недели»
             </p>
           </div>
         </div>
@@ -167,6 +168,39 @@ export function SellerTipsCard({
                   <strong>Одежда и Обувь:</strong> автоматически появляются быстрые
                   кнопки размеров (<code>XS–3XL</code>, <code>36–45</code> или ввод своих
                   размеров).
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Блок 3: ТОП недели и Товары недели */}
+          <div className="rounded-xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 to-orange-50/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Flame className="h-4 w-4 text-amber-600 fill-amber-500 shrink-0" />
+              <h3 className="text-sm font-bold text-gray-900">
+                Как попасть в «ТОП недели» и «Товары недели»
+              </h3>
+            </div>
+            <ul className="space-y-2 text-xs text-gray-700">
+              <li className="flex items-start gap-2">
+                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                <span>
+                  <strong>Статус «ТОП недели» для магазина:</strong> ваш магазин
+                  попадает в отдельную вкладку <strong>«Топ недели»</strong>,
+                  поднимается выше остальных в списке магазинов, а все ваши товары
+                  получают золотую рамку и плашку <strong>«🔥 ТОП недели»</strong>.
+                  Чтобы получить статус на 7 дней бесплатно — отметьте{" "}
+                  <strong>e-vitrina.com</strong> у себя в Stories!
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-orange-500 shrink-0" />
+                <span>
+                  <strong>Рубрика «Товары недели» на главной:</strong> специальный блок
+                  вверху главной витрины (до 4 товаров от разных магазинов). В него
+                  автоматически попадают самые свежие или недавно поднятые кнопкой{" "}
+                  <strong>«Поднять ↑»</strong> товары из ТОП-магазинов, а также
+                  отдельно закреплённые позиции.
                 </span>
               </li>
             </ul>
