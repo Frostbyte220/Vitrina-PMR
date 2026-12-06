@@ -19,47 +19,6 @@ export interface ShopListItem {
   };
 }
 
-interface ShopsNavTabsProps {
-  activeTab: "all" | "top";
-  citiesParam?: string;
-}
-
-/**
- * Переключатель вкладок между всеми магазинами (/shops) и разделом «Топ недели» (/top).
- */
-export function ShopsNavTabs({ activeTab, citiesParam }: ShopsNavTabsProps) {
-  const qs = citiesParam ? `?cities=${encodeURIComponent(citiesParam)}` : "";
-
-  return (
-    <div className="inline-flex items-center rounded-full bg-gray-100 p-1 border border-gray-200/80">
-      <Link
-        href={`/shops${qs}`}
-        replace
-        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-          activeTab === "all"
-            ? "bg-white text-gray-900 shadow-sm"
-            : "text-gray-600 hover:text-gray-900"
-        }`}
-      >
-        <StoreIcon className="h-4 w-4" />
-        <span>Все магазины</span>
-      </Link>
-      <Link
-        href={`/top${qs}`}
-        replace
-        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-          activeTab === "top"
-            ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm"
-            : "text-amber-700 hover:text-amber-800 hover:bg-amber-50/70"
-        }`}
-      >
-        <Flame className={`h-4 w-4 ${activeTab === "top" ? "fill-current" : "text-amber-500"}`} />
-        <span>Топ недели</span>
-      </Link>
-    </div>
-  );
-}
-
 interface StoreCardGridProps {
   stores: ShopListItem[];
   now: number;

@@ -5,7 +5,8 @@ import { Flame } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { BackButton } from "@/components/ui/BackButton";
 import { ShopCityFilter } from "@/components/shops/ShopCityFilter";
-import { ShopsNavTabs, StoreCardGrid } from "@/components/shops/StoreCardGrid";
+import { StoreCardGrid } from "@/components/shops/StoreCardGrid";
+import { ShopsNavTabs } from "@/components/shops/ShopsNavTabs";
 import { HIDDEN_STORE_PRISMA_NOT, isHiddenStore } from "@/lib/storeFilter";
 
 export const metadata: Metadata = {
