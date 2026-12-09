@@ -14,6 +14,7 @@ import {
   SHOE_SIZES,
   PERFUME_VOLUME_PRESETS,
   COSMETICS_VOLUME_PRESETS,
+  HOUSEHOLD_CHEM_VOLUME_PRESETS,
 } from "@/lib/validations/product";
 import { SUBCATEGORIES_MAP, getCategoryIcon } from "@/lib/constants/categories";
 import toast from "react-hot-toast";
@@ -227,7 +228,9 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
   const hasPerfume = selectedCategories.includes("Парфюмерия");
   const hasCosmetics = selectedCategories.includes("Косметика");
   const hasService = selectedCategories.includes("Услуги");
-  const isPerfumeOrHasVariants = hasPerfume || hasCosmetics || hasService || volumeVariants.length > 0;
+  const hasHouseholdChem = selectedSubCategories.includes("Бытовая химия");
+  const isPerfumeOrHasVariants =
+    hasPerfume || hasCosmetics || hasService || hasHouseholdChem || volumeVariants.length > 0;
 
   const variantUiConfig = hasService
     ? {
@@ -258,22 +261,33 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
         title:
           hasCosmetics && hasPerfume
             ? "Объемы и цены (для парфюмерии и косметики)"
+            : hasHouseholdChem && !hasPerfume && !hasCosmetics
+            ? "Объемы и фасовки (для бытовой химии)"
             : hasCosmetics
             ? "Объемы и цены (для разных объемов косметики)"
             : "Объемы и цены (для парфюмерии и распива)",
         description:
-          hasCosmetics && !hasPerfume
+          hasHouseholdChem && !hasPerfume && !hasCosmetics
+            ? "Если средство представлено в разных объемах или фасовках (например, 500 мл, 1 л, 5 л или 1 кг), укажите их с отдельной ценой для каждого. Если вариант один — достаточно указать общую цену выше."
+            : hasCosmetics && !hasPerfume
             ? "Если средство представлено в разных объемах или фасовках (например, 30 мл, 50 мл, 100 мл или 50 г), укажите их с отдельной ценой для каждого. Если объем один — достаточно указать общую цену выше."
             : "Укажите объемы в наличии (например, отливанты 5 мл, 10 мл или флакон 100 мл) с отдельной ценой для каждого. Покупатели смогут выбрать нужный объем прямо на странице товара.",
         presetLabel: "Быстрый выбор популярного объема:",
-        presets:
-          hasCosmetics && hasPerfume
-            ? Array.from(new Set([...PERFUME_VOLUME_PRESETS, ...COSMETICS_VOLUME_PRESETS]))
-            : hasCosmetics
-            ? COSMETICS_VOLUME_PRESETS
-            : PERFUME_VOLUME_PRESETS,
+        presets: Array.from(
+          new Set([
+            ...(hasPerfume ? PERFUME_VOLUME_PRESETS : []),
+            ...(hasCosmetics ? COSMETICS_VOLUME_PRESETS : []),
+            ...(hasHouseholdChem ? HOUSEHOLD_CHEM_VOLUME_PRESETS : []),
+            ...(!hasPerfume && !hasCosmetics && !hasHouseholdChem ? PERFUME_VOLUME_PRESETS : []),
+          ])
+        ),
         colLabel: "Объем / Вариант *",
-        placeholder: hasCosmetics && !hasPerfume ? "Напр: 50 мл" : "Напр: 10 мл",
+        placeholder:
+          hasHouseholdChem && !hasPerfume && !hasCosmetics
+            ? "Напр: 1 л"
+            : hasCosmetics && !hasPerfume
+            ? "Напр: 50 мл"
+            : "Напр: 10 мл",
         addLabel: "Свой объем",
       };
 
