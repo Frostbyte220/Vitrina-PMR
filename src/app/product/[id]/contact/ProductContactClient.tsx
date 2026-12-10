@@ -103,20 +103,20 @@ export function ProductContactClient({ product, store }: ProductContactClientPro
   useEffect(() => {
     const optionLabel = isService ? "вариант" : isVolumeCategory ? "объем" : "размер";
     const sizeInfo = selectedSize ? `, ${optionLabel}: ${selectedSize}` : "";
-    const priceInfo = activeVariant ? ` (${formatPrice(activeVariant.price)})` : "";
+    const priceInfo = activeVariant ? ` (${formatPrice(activeVariant.price, (product as any).currency)})` : "";
     setBody((prev) => {
       if (!prev || prev.startsWith("Здравствуйте! Интересует товар")) {
         return `Здравствуйте! Интересует товар «${product.title}»${sizeInfo}${priceInfo}. Подскажите, пожалуйста, есть ли в наличии и как можно получить?`;
       }
       return prev;
     });
-  }, [selectedSize, product.title, isService, isVolumeCategory, activeVariant]);
+  }, [selectedSize, product.title, isService, isVolumeCategory, activeVariant, product]);
 
   const availInfo = getAvailabilityInfo(product.availability);
   const formattedPrice =
     hasVariants && !activeVariant && minVariantPrice > 0
-      ? `от ${formatPrice(minVariantPrice)}`
-      : formatPrice(effectivePrice);
+      ? `от ${formatPrice(minVariantPrice, (product as any).currency)}`
+      : formatPrice(effectivePrice, (product as any).currency);
   const mainImage = product.images?.[0] || "/placeholder.png";
 
   // Подготавливаем контакты для внешних мессенджеров
@@ -280,7 +280,7 @@ export function ProductContactClient({ product, store }: ProductContactClientPro
               <span className="text-base font-bold text-rose-600">{formattedPrice}</span>
               {effectiveOldPrice && effectiveOldPrice > effectivePrice && effectivePrice > 0 && (
                 <span className="text-xs text-gray-400 line-through">
-                  {formatPrice(effectiveOldPrice)}
+                  {formatPrice(effectiveOldPrice, (product as any).currency)}
                 </span>
               )}
             </div>
@@ -326,7 +326,7 @@ export function ProductContactClient({ product, store }: ProductContactClientPro
                     >
                       <span className="text-xs font-bold leading-tight">{v.name}</span>
                       <span className={`mt-0.5 text-[11px] font-bold ${isSelected ? "text-white/95" : "text-rose-600"}`}>
-                        {formatPrice(v.price)}
+                        {formatPrice(v.price, (product as any).currency)}
                       </span>
                     </button>
                   );

@@ -31,6 +31,7 @@ interface ContactSellerButtonProps {
   productId?: string;
   productName: string;
   productPrice: number;
+  currency?: string | null;
   shopUsername?: string | null;
   contacts?: StoreContacts | null;
   isCardView?: boolean;
@@ -79,6 +80,7 @@ export function ContactSellerButton({
   productId,
   productName,
   productPrice,
+  currency,
   shopUsername,
   contacts,
   isCardView = false,
@@ -150,7 +152,7 @@ export function ContactSellerButton({
       ? `https://www.e-vitrina.com/product/${productId}`
       : "";
 
-  const formattedPrice = formatPrice(productPrice); // "Договорная" для price=0, иначе "X Руб"
+  const formattedPrice = formatPrice(productPrice, currency); // "Договорная" для price=0, иначе "X Руб"
   const priceStr = productPrice === 0 ? "договорная цена" : formattedPrice;
   const availInfo = getAvailabilityInfo(availability);
   const availText = availInfo ? ` (${availInfo.label.toLowerCase()})` : "";

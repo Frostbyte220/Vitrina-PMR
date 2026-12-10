@@ -14,6 +14,7 @@ export const getProducts = unstable_cache(
           title: true,
           price: true,
           oldPrice: true,
+          currency: true,
           images: true,
           category: true,
           categories: true,

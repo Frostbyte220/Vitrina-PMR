@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { ALL_CATEGORIES } from "@/lib/constants/categories";
 
+export const CURRENCY_OPTIONS = [
+  { code: "RUB", label: "Рубль ПМР", short: "Руб" },
+  { code: "MDL", label: "Молдавский лей", short: "MDL" },
+  { code: "USD", label: "Доллар США", short: "$" },
+  { code: "EUR", label: "Евро", short: "€" },
+] as const;
+
+export type ProductCurrency = (typeof CURRENCY_OPTIONS)[number]["code"];
+
 export const CATEGORIES = ALL_CATEGORIES as unknown as string[];
 
 export const productVariantSchema = z.object({
@@ -16,6 +25,11 @@ export const productVariantSchema = z.object({
         .nullable()
         .optional()
     )
+    .optional(),
+
+  currency: z
+    .enum(["RUB", "MDL", "USD", "EUR"])
+    .default("RUB")
     .optional(),
 });
 
@@ -55,6 +69,11 @@ export const productSchema = z.object({
         .nullable()
         .optional()
     )
+    .optional(),
+
+  currency: z
+    .enum(["RUB", "MDL", "USD", "EUR"])
+    .default("RUB")
     .optional(),
   
   category: z

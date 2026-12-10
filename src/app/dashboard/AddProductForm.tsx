@@ -15,7 +15,10 @@ import {
   PERFUME_VOLUME_PRESETS,
   COSMETICS_VOLUME_PRESETS,
   HOUSEHOLD_CHEM_VOLUME_PRESETS,
+  CURRENCY_OPTIONS,
+  type ProductCurrency,
 } from "@/lib/validations/product";
+import { getCurrencySymbol } from "@/lib/utils";
 import { SUBCATEGORIES_MAP, getCategoryIcon } from "@/lib/constants/categories";
 import toast from "react-hot-toast";
 import { uploadToCloudinary } from "@/lib/cloudinary";
@@ -114,6 +117,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
           description: initialData.description || "",
           price: initialData.price !== undefined && initialData.price !== null ? initialData.price.toString() : ("" as any),
           oldPrice: initialData.oldPrice ? initialData.oldPrice.toString() : ("" as any),
+          currency: (initialData.currency as ProductCurrency) || "RUB",
           category: (initialData.category && CATEGORIES.includes(initialData.category)) ? initialData.category : "",
           categories: parseInitialCategories(initialData),
           isNegotiable: initialNegotiable,
@@ -124,6 +128,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
           description: "",
           price: "" as any,
           oldPrice: "" as any,
+          currency: "RUB",
           category: "" as any,
           categories: [],
           isNegotiable: false,
@@ -132,6 +137,10 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
   });
 
   const [isPriceNegotiable, setIsPriceNegotiable] = useState<boolean>(initialNegotiable);
+  const [selectedCurrency, setSelectedCurrency] = useState<ProductCurrency>(
+    () => (initialData?.currency as ProductCurrency) || "RUB"
+  );
+  const currencyShort = getCurrencySymbol(selectedCurrency);
 
   const handleToggleNegotiablePrice = (checked: boolean) => {
     setIsPriceNegotiable(checked);
@@ -405,6 +414,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
         isNegotiable: isPriceNegotiable,
         price: isPriceNegotiable ? 0 : (finalPrice > 0 ? finalPrice : Number(data.price)),
         oldPrice: isPriceNegotiable ? null : (data.oldPrice && Number(data.oldPrice) > 0 ? Number(data.oldPrice) : null),
+        currency: selectedCurrency,
         category: primaryCat,
         categories: selectedCategories,
         subCategory: selectedSubCategories.length > 0 ? selectedSubCategories.join(", ") : undefined,
@@ -436,6 +446,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
       } else {
         reset();
         setIsPriceNegotiable(false);
+        setSelectedCurrency("RUB");
         setSelectedCategories([]);
         setSelectedSubCategories([]);
         setSelectedSizes([]);
@@ -596,6 +607,42 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
           </label>
         </div>
 
+        {/* Выбор валюты */}
+        {!isPriceNegotiable && (
+          <div className="flex flex-col gap-1.5 pb-2 border-b border-gray-200/80">
+            <span className="text-xs font-semibold text-gray-600">Валюта цены</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {CURRENCY_OPTIONS.map((cur) => {
+                const isActive = selectedCurrency === cur.code;
+                return (
+                  <button
+                    key={cur.code}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCurrency(cur.code);
+                      setValue("currency", cur.code);
+                    }}
+                    className={`flex items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-rose-600 text-white border-rose-600 shadow-xs"
+                        : "bg-white text-gray-700 border-gray-200 hover:border-rose-300 hover:bg-rose-50/50"
+                    }`}
+                  >
+                    <span className="truncate">{cur.label}</span>
+                    <span
+                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                        isActive ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {cur.short}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {isPriceNegotiable ? (
           <div className="flex items-center justify-between gap-3 rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-rose-900">
             <div className="flex items-center gap-3">
@@ -620,11 +667,11 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
                   <label htmlFor="price" className="text-sm font-medium text-gray-700">
-                    Текущая цена (руб.) <span className="text-rose-500">*</span>
+                    Текущая цена ({currencyShort}) <span className="text-rose-500">*</span>
                   </label>
                   {volumeVariants.length > 0 && getMinVariantPrice() > 0 && (
                     <span className="text-xs font-semibold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-md">
-                      Авто: от {getMinVariantPrice()} руб.
+                      Авто: от {getMinVariantPrice()} {currencyShort}
                     </span>
                   )}
                 </div>
@@ -650,7 +697,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
                     onClick={() => setValue("price", String(getMinVariantPrice()) as any, { shouldValidate: true })}
                     className="text-left text-[11px] text-purple-600 hover:text-purple-800 font-medium underline decoration-dashed transition-colors cursor-pointer"
                   >
-                    Подставить мин. цену из объемов ({getMinVariantPrice()} руб.)
+                    Подставить мин. цену из объемов ({getMinVariantPrice()} {currencyShort})
                   </button>
                 )}
               </div>
@@ -658,7 +705,7 @@ export default function AddProductForm({ onSuccess, initialData }: AddProductFor
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
                   <label htmlFor="oldPrice" className="text-sm font-medium text-gray-700">
-                    Старая цена (руб.)
+                    Старая цена ({currencyShort})
                   </label>
                   {discountPercent !== null && (
                     <span className="inline-flex items-center rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">

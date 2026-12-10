@@ -313,6 +313,7 @@ const productSelectFields = {
   title: true,
   price: true,
   oldPrice: true,
+  currency: true,
   images: true,
   category: true,
   categories: true,

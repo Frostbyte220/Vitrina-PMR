@@ -573,17 +573,17 @@ export function ProductsTableClient({
                     <div className="flex items-baseline gap-2">
                       {Array.isArray(product.variants) && product.variants.length > 0 ? (
                         <span className="text-base font-bold text-gray-900">
-                          от {formatPrice(Math.min(...product.variants.map((v) => v.price).filter((p) => p > 0)) || product.price)}
+                          от {formatPrice(Math.min(...product.variants.map((v) => v.price).filter((p) => p > 0)) || product.price, product.currency)}
                         </span>
                       ) : (
                         <>
                           <span className={`text-base font-bold ${hasDiscount ? "text-rose-600" : "text-gray-900"}`}>
-                            {formatPrice(product.price)}
+                            {formatPrice(product.price, product.currency)}
                           </span>
                           {hasDiscount && (
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs text-gray-400 line-through">
-                                {formatPrice(product.oldPrice!)}
+                                {formatPrice(product.oldPrice!, product.currency)}
                               </span>
                               <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
                                 -{Math.round(((product.oldPrice! - product.price) / product.oldPrice!) * 100)}%
@@ -814,12 +814,12 @@ export function ProductsTableClient({
                           <span
                             className={`font-semibold ${product.price > 0 && product.oldPrice && product.oldPrice > product.price ? "text-rose-600" : "text-gray-900"}`}
                           >
-                            {formatPrice(product.price)}
+                            {formatPrice(product.price, product.currency)}
                           </span>
                           {product.price > 0 && product.oldPrice && product.oldPrice > product.price && (
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="text-xs text-gray-400 line-through">
-                                {formatPrice(product.oldPrice)}
+                                {formatPrice(product.oldPrice, product.currency)}
                               </span>
                               <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
                                 -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%

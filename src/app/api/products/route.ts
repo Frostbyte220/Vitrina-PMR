@@ -179,6 +179,7 @@ export async function POST(req: Request) {
         description: validatedData.description || "",
         price: validatedData.price,
         oldPrice: validatedData.oldPrice ?? null,
+        currency: validatedData.currency || "RUB",
         category: primaryCategory,
         categories: categoriesList,
         subCategory: validatedData.subCategory || null,

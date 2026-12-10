@@ -24,6 +24,7 @@ const ShareModal = dynamic(
 interface ProductPageHeaderProps {
   title?: string;
   price?: number;
+  currency?: string | null;
   productId?: string;
   imageUrl?: string | null;
   shopName?: string | null;
@@ -32,6 +33,7 @@ interface ProductPageHeaderProps {
 export function ProductPageHeader({
   title = "Товар",
   price,
+  currency,
   productId,
   imageUrl,
   shopName,
@@ -45,7 +47,7 @@ export function ProductPageHeader({
     setMounted(true);
   }, []);
 
-  const formattedPrice = price !== undefined && price !== null ? formatPrice(price) : "";
+  const formattedPrice = price !== undefined && price !== null ? formatPrice(price, currency) : "";
   const subtitle = [shopName, formattedPrice].filter(Boolean).join(" · ");
 
   return (
@@ -126,12 +128,14 @@ export function ProductPageHeader({
 export function ProductPageHeaderDesktop({
   title = "Товар",
   price,
+  currency,
   productId,
   imageUrl,
   shopName,
 }: {
   title?: string;
   price?: number;
+  currency?: string | null;
   productId?: string;
   imageUrl?: string | null;
   shopName?: string | null;
@@ -144,7 +148,7 @@ export function ProductPageHeaderDesktop({
     setMounted(true);
   }, []);
 
-  const formattedPrice = price !== undefined && price !== null ? formatPrice(price) : "";
+  const formattedPrice = price !== undefined && price !== null ? formatPrice(price, currency) : "";
   const subtitle = [shopName, formattedPrice].filter(Boolean).join(" · ");
 
   return (

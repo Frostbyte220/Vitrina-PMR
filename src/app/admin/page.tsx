@@ -93,6 +93,7 @@ export default async function AdminDashboardPage() {
             id: true,
             title: true,
             price: true,
+            currency: true,
             images: true,
             status: true,
             deletedAt: true,

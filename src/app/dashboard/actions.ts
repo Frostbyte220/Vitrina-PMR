@@ -52,6 +52,7 @@ export async function createProduct(arg1: any, arg2?: any) {
       description: formData.get("description") || "",
       category: formCategory,
       categories: formCategories.length > 0 ? formCategories : [formCategory],
+      currency: (formData.get("currency") as string) || "RUB",
       images: formData.getAll("images").filter(Boolean),
     };
 
@@ -72,7 +73,7 @@ export async function createProduct(arg1: any, arg2?: any) {
       };
     }
 
-    const { title, price, description, category, images } = validatedFields.data;
+    const { title, price, currency, description, category, images } = validatedFields.data;
 
     // 👇 ДОБАВЛЕНО: Достаем subCategory из формы
     const subCategoryStr = formData.get("subCategory");
@@ -89,6 +90,7 @@ export async function createProduct(arg1: any, arg2?: any) {
       data: {
         title,
         price,
+        currency: currency || "RUB",
         images,
         description: description || null,
         category: primaryCat,
@@ -230,6 +232,7 @@ export async function updateProduct(id: string, formData: FormData) {
       description: formData.get("description") || "",
       category: formCategory,
       categories: formCategories.length > 0 ? formCategories : ((product as any).categories?.length ? (product as any).categories : [formCategory]),
+      currency: (formData.get("currency") as string) || (product as any).currency || "RUB",
       images: formData.getAll("images").filter(Boolean),
     };
 
@@ -249,7 +252,7 @@ export async function updateProduct(id: string, formData: FormData) {
       };
     }
 
-    const { title, price, description, category, images } = validatedFields.data;
+    const { title, price, currency, description, category, images } = validatedFields.data;
 
     // 👇 ДОБАВЛЕНО: Обновление subCategory
     const subCategoryStr = formData.get("subCategory");
@@ -267,6 +270,7 @@ export async function updateProduct(id: string, formData: FormData) {
       data: {
         title,
         price,
+        currency: currency || "RUB",
         images,
         description: description || null,
         category: primaryCat,
@@ -395,6 +399,7 @@ export async function duplicateProduct(id: string) {
         description: true,
         price: true,
         oldPrice: true,
+        currency: true,
         category: true,
         categories: true,
         subCategory: true,
@@ -416,6 +421,7 @@ export async function duplicateProduct(id: string) {
         description: original.description,
         price: original.price,
         oldPrice: original.oldPrice,
+        currency: (original as any).currency || "RUB",
         category: original.category,
         categories: original.categories?.length ? original.categories : [original.category],
         subCategory: original.subCategory,

@@ -1,11 +1,27 @@
-export function formatPrice(price: number | null | undefined): string {
+export const CURRENCY_SYMBOLS: Record<string, string> = {
+  RUB: "Руб",
+  MDL: "MDL",
+  USD: "$",
+  EUR: "€",
+};
+
+export function getCurrencySymbol(currency?: string | null): string {
+  if (!currency) return "Руб";
+  return CURRENCY_SYMBOLS[currency.toUpperCase()] || "Руб";
+}
+
+export function formatPrice(
+  price: number | null | undefined,
+  currency?: string | null
+): string {
+  const symbol = getCurrencySymbol(currency);
   if (price === 0) {
     return "Договорная";
   }
   if (price === null || price === undefined || isNaN(price)) {
-    return "0 Руб";
+    return `0 ${symbol}`;
   }
-  return `${price.toLocaleString("ru-RU")} Руб`;
+  return `${price.toLocaleString("ru-RU")} ${symbol}`;
 }
 
 export function cn(...classes: (string | boolean | undefined | null)[]): string {

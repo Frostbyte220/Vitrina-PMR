@@ -20,6 +20,7 @@ import { formatPrice, getInstagramDeepLink } from "@/lib/utils";
 import {
   StoreCartGroup,
   generateStoreOrderMessage,
+  formatGroupTotals,
 } from "@/store/useCartStore";
 import { trackEvent } from "@/lib/analytics";
 
@@ -223,8 +224,8 @@ export function StoreCheckoutModal({
               {group.items.every((it) => it.price === 0)
                 ? "Договорная"
                 : group.items.some((it) => it.price === 0)
-                ? `${formatPrice(group.totalPrice)} + дог.`
-                : formatPrice(group.totalPrice)}
+                ? `${formatGroupTotals(group.items)} + дог.`
+                : formatGroupTotals(group.items)}
             </span>
           </div>
 
@@ -237,7 +238,7 @@ export function StoreCheckoutModal({
                 <span className="shrink-0 text-gray-500 font-medium">
                   {it.price === 0
                     ? "Договорная"
-                    : it.quantity > 1 ? `${it.quantity} × ${formatPrice(it.price * it.quantity)}` : formatPrice(it.price * it.quantity)}
+                    : it.quantity > 1 ? `${it.quantity} × ${formatPrice(it.price * it.quantity, it.currency)}` : formatPrice(it.price * it.quantity, it.currency)}
                 </span>
               </div>
             ))}

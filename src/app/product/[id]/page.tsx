@@ -269,6 +269,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductPageHeader
         title={product.title}
         price={product.price}
+        currency={(product as any).currency}
         productId={product.id}
         imageUrl={images[0]}
         shopName={shopName}
@@ -276,6 +277,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductPageHeaderDesktop
         title={product.title}
         price={product.price}
+        currency={(product as any).currency}
         productId={product.id}
         imageUrl={images[0]}
         shopName={shopName}
@@ -295,12 +297,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-baseline gap-3 flex-wrap">
                   <span className={`text-2xl font-bold md:text-3xl ${hasDiscount && !hasVariants ? "text-rose-600" : "text-primary"}`}>
-                    {(hasVariants || isService) && minVariantPrice > 0 ? `от ${formatPrice(minVariantPrice)}` : formatPrice(hasVariants ? minVariantPrice : product.price)}
+                    {(hasVariants || isService) && minVariantPrice > 0
+                      ? `от ${formatPrice(minVariantPrice, (product as any).currency)}`
+                      : formatPrice(hasVariants ? minVariantPrice : product.price, (product as any).currency)}
                   </span>
                   {hasDiscount && !hasVariants && (
                     <>
                       <span className="text-base font-medium text-gray-400 line-through md:text-lg">
-                        {formatPrice(product.oldPrice!)}
+                        {formatPrice(product.oldPrice!, (product as any).currency)}
                       </span>
                       <span className="inline-flex items-center rounded-lg bg-rose-600 px-2.5 py-0.5 text-xs sm:text-sm font-bold text-white shadow-sm">
                         -{discountPercent}%
@@ -370,6 +374,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               productId={product.id}
               productName={product.title}
               productPrice={product.price}
+              currency={(product as any).currency}
               shopUsername={cleanUsername}
               contacts={storeContacts}
               sizes={product.sizes || []}
@@ -420,6 +425,7 @@ const productCardSelect = {
   title: true,
   price: true,
   oldPrice: true,
+  currency: true,
   images: true,
   category: true,
   categories: true,

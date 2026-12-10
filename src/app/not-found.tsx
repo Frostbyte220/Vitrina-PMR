@@ -21,6 +21,7 @@ async function getPopularProducts(): Promise<Product[]> {
         title: true,
         price: true,
         oldPrice: true,
+        currency: true,
         images: true,
         category: true,
         subCategory: true,

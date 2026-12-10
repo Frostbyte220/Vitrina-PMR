@@ -187,6 +187,7 @@ export function ProductCard({ product, priority = false, activeCities }: Product
       title: product.title,
       price: product.price,
       oldPrice: product.oldPrice,
+      currency: prod.currency || "RUB",
       image: imageUrl || "",
       selectedSize: null,
       storeId: (product as any).storeId || (prod.store as any)?.id || (prod.user?.store as any)?.id || null,
@@ -339,11 +340,13 @@ export function ProductCard({ product, priority = false, activeCities }: Product
           <div className="flex flex-col gap-0.5">
             <div className="flex items-baseline gap-2">
               <span className={`text-lg font-bold ${hasPriceDiscount ? "text-rose-600" : "text-primary"}`}>
-                {(hasVariants || isService) && minVariantPrice > 0 ? `от ${formatPrice(minVariantPrice)}` : formatPrice(hasVariants ? minVariantPrice : product.price)}
+                {(hasVariants || isService) && minVariantPrice > 0
+                  ? `от ${formatPrice(minVariantPrice, prod.currency)}`
+                  : formatPrice(hasVariants ? minVariantPrice : product.price, prod.currency)}
               </span>
               {displayOldPrice && (
                 <span className="text-xs font-medium text-gray-400 line-through">
-                  {formatPrice(displayOldPrice)}
+                  {formatPrice(displayOldPrice, prod.currency)}
                 </span>
               )}
             </div>
@@ -364,7 +367,7 @@ export function ProductCard({ product, priority = false, activeCities }: Product
                   className="inline-flex items-center gap-1 rounded-md bg-rose-50 border border-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 leading-tight"
                 >
                   <span>{v.name}</span>
-                  <span className="text-[9px] text-rose-500 font-bold">· {formatPrice(v.price)}</span>
+                  <span className="text-[9px] text-rose-500 font-bold">· {formatPrice(v.price, prod.currency)}</span>
                 </span>
               ))}
               {productVariants.length > 4 && (

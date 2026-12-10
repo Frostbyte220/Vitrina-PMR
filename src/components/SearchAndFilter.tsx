@@ -473,7 +473,7 @@ export function SearchInput({ className = "", isNewYear = false }: { className?:
                             </p>
                           </div>
                           <span className="font-bold text-sm text-primary shrink-0 whitespace-nowrap">
-                            {formatPrice(product.price)}
+                            {formatPrice(product.price, product.currency)}
                           </span>
                         </Link>
                       </li>

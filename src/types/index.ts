@@ -2,6 +2,7 @@ export interface ProductVariant {
   name: string;
   price: number;
   oldPrice?: number | null;
+  currency?: string | null;
 }
 
 export interface Product {
@@ -9,6 +10,7 @@ export interface Product {
   title: string;
   price: number;
   oldPrice?: number | null;
+  currency?: string | null;
   category: string; // Обязательное поле для фильтрации на главной витрине
   categories?: string[]; // Поддержка нескольких категорий товара
   subCategory?: string | null;

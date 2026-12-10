@@ -69,6 +69,7 @@ model Product {
   title       String
   price       Float
   oldPrice    Float?
+  currency    String    @default("RUB") // "RUB" (Рубль ПМР), "MDL" (Молдавский лей), "USD" ($), "EUR" (€)
   category    String    @default("Разное")
   categories  String[]  @default([])
   subCategory String?   

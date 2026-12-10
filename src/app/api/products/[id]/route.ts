@@ -40,6 +40,7 @@ export async function PATCH(
         description: validatedData.description || "",
         price: validatedData.price,
         oldPrice: validatedData.oldPrice ?? null,
+        currency: validatedData.currency || "RUB",
         category: validatedData.category || validatedData.categories?.[0] || "Разное",
         categories: validatedData.categories && validatedData.categories.length > 0
           ? validatedData.categories

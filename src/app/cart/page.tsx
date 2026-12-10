@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import {
   useCartStore,
   StoreCartGroup,
+  formatGroupTotals,
 } from "@/store/useCartStore";
 import toast from "react-hot-toast";
 import { trackEvent } from "@/lib/analytics";
@@ -272,7 +273,7 @@ export default function CartPage() {
                                   </span>
                                 )}
                                 <span className="text-xs text-gray-400">
-                                  {formatPrice(item.price)}
+                                  {formatPrice(item.price, item.currency)}
                                 </span>
                               </div>
                             </div>
@@ -306,7 +307,7 @@ export default function CartPage() {
                             {/* Стоимость */}
                             <div className="text-right min-w-[80px]">
                               <p className="text-sm sm:text-base font-semibold text-gray-900">
-                                {item.price === 0 ? "Договорная" : formatPrice(item.price * item.quantity)}
+                                {item.price === 0 ? "Договорная" : formatPrice(item.price * item.quantity, item.currency)}
                               </p>
                             </div>
 
@@ -335,8 +336,8 @@ export default function CartPage() {
                           {group.items.every((it) => it.price === 0)
                             ? "Договорная"
                             : group.items.some((it) => it.price === 0)
-                            ? `${formatPrice(group.totalPrice)} + договорные`
-                            : formatPrice(group.totalPrice)}
+                            ? `${formatGroupTotals(group.items)} + договорные`
+                            : formatGroupTotals(group.items)}
                         </span>
                       </div>
 

@@ -15,6 +15,7 @@ export interface CartItem {
   title: string;
   price: number;
   oldPrice?: number | null;
+  currency?: string | null;
   image: string;
   selectedSize?: string | null;
   variantLabel?: string | null;
@@ -172,6 +173,21 @@ export const useCartStore = create<CartState>()(
 /**
  * Генерирует форматированный текст сообщения для заказа в конкретном магазине
  */
+export function formatGroupTotals(items: CartItem[]): string {
+  const paidItems = items.filter((it) => it.price > 0);
+  if (paidItems.length === 0) return "Договорная";
+
+  const totalsByCurrency = new Map<string, number>();
+  for (const it of paidItems) {
+    const cur = (it.currency || "RUB").toUpperCase();
+    totalsByCurrency.set(cur, (totalsByCurrency.get(cur) || 0) + it.price * it.quantity);
+  }
+
+  return Array.from(totalsByCurrency.entries())
+    .map(([cur, sum]) => formatPrice(sum, cur))
+    .join(" + ");
+}
+
 export function generateStoreOrderMessage(group: StoreCartGroup): string {
   const origin =
     typeof window !== "undefined" && window.location?.origin
@@ -182,8 +198,8 @@ export function generateStoreOrderMessage(group: StoreCartGroup): string {
     .map((item, idx) => {
       const sizeStr = item.selectedSize ? ` (${item.variantLabel || "Размер"}: ${item.selectedSize})` : "";
       const isNegotiable = item.price === 0;
-      const unitPriceStr = formatPrice(item.price);
-      const totalItemStr = isNegotiable ? "Договорная" : formatPrice(item.price * item.quantity);
+      const unitPriceStr = formatPrice(item.price, item.currency);
+      const totalItemStr = isNegotiable ? "Договорная" : formatPrice(item.price * item.quantity, item.currency);
       const qtyStr = isNegotiable
         ? ` — Договорная цена`
         : item.quantity > 1
@@ -196,11 +212,12 @@ export function generateStoreOrderMessage(group: StoreCartGroup): string {
     .join("\n\n");
 
   const hasNegotiable = group.items.some((it) => it.price === 0);
+  const formattedTotal = formatGroupTotals(group.items);
   const totalSumStr = hasNegotiable
     ? group.items.every((it) => it.price === 0)
       ? "Договорная"
-      : `от ${formatPrice(group.totalPrice)} (+ договорные позиции)`
-    : formatPrice(group.totalPrice);
+      : `${formattedTotal} (+ договорные позиции)`
+    : formattedTotal;
   const totalCount = group.totalQuantity;
   const countWord =
     totalCount === 1 ? "товар" : totalCount > 1 && totalCount < 5 ? "товара" : "товаров";

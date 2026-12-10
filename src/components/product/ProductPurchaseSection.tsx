@@ -15,6 +15,7 @@ interface ProductPurchaseSectionProps {
   productName: string;
   productPrice: number;
   oldPrice?: number | null;
+  currency?: string | null;
   shopUsername?: string | null;
   contacts?: StoreContacts | null;
   sizes?: string[];
@@ -34,6 +35,7 @@ export function ProductPurchaseSection({
   productName,
   productPrice,
   oldPrice,
+  currency,
   shopUsername,
   contacts,
   sizes = [],
@@ -104,6 +106,7 @@ export function ProductPurchaseSection({
       title: productName,
       price: effectivePrice,
       oldPrice: effectiveOldPrice,
+      currency: currency || "RUB",
       image: imageUrl || "",
       selectedSize,
       variantLabel: isService ? "Вариант" : hasVariants || isVolumeCategory ? "Объем" : "Размер",
@@ -145,7 +148,7 @@ export function ProductPurchaseSection({
     handleAddToCart();
   };
 
-  const formattedPrice = typeof productPrice === "number" ? formatPrice(productPrice) : "";
+  const formattedPrice = typeof productPrice === "number" ? formatPrice(productPrice, currency) : "";
   const shareSubtitle = [shopName, formattedPrice].filter(Boolean).join(" · ");
 
   return (
@@ -169,7 +172,7 @@ export function ProductPurchaseSection({
                   <span className="font-bold text-rose-600">{selectedSize}</span>
                   {hasVariants && (
                     <span className="ml-1.5 text-xs font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">
-                      {formatPrice(effectivePrice)}
+                      {formatPrice(effectivePrice, currency)}
                     </span>
                   )}
                 </>
@@ -216,11 +219,11 @@ export function ProductPurchaseSection({
                     </div>
                     <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
                       <span className={`text-xs font-bold ${isSelected ? "text-white" : "text-rose-600"}`}>
-                        {formatPrice(variant.price)}
+                        {formatPrice(variant.price, currency)}
                       </span>
                       {hasVariantDiscount && (
                         <span className={`text-[10px] line-through ${isSelected ? "text-white/70" : "text-gray-400"}`}>
-                          {formatPrice(variant.oldPrice!)}
+                          {formatPrice(variant.oldPrice!, currency)}
                         </span>
                       )}
                     </div>
@@ -306,6 +309,7 @@ export function ProductPurchaseSection({
               productId={productId}
               productName={productName}
               productPrice={effectivePrice}
+              currency={currency}
               shopUsername={shopUsername}
               contacts={contacts}
               isCardView={true}
@@ -401,6 +405,7 @@ export function ProductPurchaseSection({
               productId={productId}
               productName={productName}
               productPrice={effectivePrice}
+              currency={currency}
               shopUsername={shopUsername}
               contacts={contacts}
               isCardView={true}

@@ -110,6 +110,7 @@ export default async function DashboardHomePage() {
         title: true,
         price: true,
         oldPrice: true,
+        currency: true,
         category: true,
         images: true,
         status: true,
@@ -455,7 +456,7 @@ export default async function DashboardHomePage() {
                         </Link>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-xs sm:text-sm font-bold text-gray-900">
-                            {formatPrice(p.price)}
+                            {formatPrice(p.price, (p as any).currency)}
                           </span>
                           <span className="text-xs text-gray-400">•</span>
                           <span className="text-xs text-gray-500 truncate">{p.category}</span>
