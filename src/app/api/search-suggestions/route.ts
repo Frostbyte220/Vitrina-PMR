@@ -50,6 +50,7 @@ export async function GET(request: Request) {
             id: true,
             title: true,
             price: true,
+            currency: true,
             images: true,
             category: true,
             sizes: true,
