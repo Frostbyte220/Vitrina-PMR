@@ -649,3 +649,169 @@ export async function boostProductFree(productId: string): Promise<BoostProductR
     return { success: false, error: "Не удалось поднять товар. Попробуйте позже." };
   }
 }
+
+export type BulkDiscountResult =
+  | { success: true; updatedCount: number; skippedCount: number }
+  | { success: false; error: string };
+
+/**
+ * Массовое установление или снятие скидки для выбранных товаров продавца.
+ * percent = 0 снимает скидку и возвращает исходную цену из oldPrice.
+ * percent = 1..90 вычисляет новую цену от базовой (oldPrice, если уже была скидка, иначе price).
+ */
+export async function bulkApplyDiscount(
+  ids: string[],
+  percent: number
+): Promise<BulkDiscountResult> {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id && !session?.user?.email) {
+      return { success: false, error: "Не авторизован" };
+    }
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return { success: false, error: "Не выбрано ни одного товара" };
+    }
+
+    const cleanPercent = Math.round(Number(percent));
+    if (!Number.isFinite(cleanPercent) || cleanPercent < 0 || cleanPercent > 90) {
+      return { success: false, error: "Укажите скидку от 1% до 90% (или 0 для снятия)" };
+    }
+
+    const user = await prisma.user.findFirst({
+      where: session.user.id
+        ? { id: session.user.id }
+        : { email: session.user.email as string },
+      select: { id: true },
+    });
+
+    if (!user) {
+      return { success: false, error: "Пользователь не найден" };
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: ids },
+        userId: user.id,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        price: true,
+        oldPrice: true,
+        variants: true,
+      },
+    });
+
+    if (products.length === 0) {
+      return { success: false, error: "Товары не найдены" };
+    }
+
+    let skippedCount = 0;
+    const ops: ReturnType<typeof prisma.product.update>[] = [];
+
+    for (const p of products) {
+      const rawVariants = Array.isArray(p.variants)
+        ? (p.variants as { name: string; price: number; oldPrice?: number | null }[])
+        : null;
+      const hasVariants = Boolean(rawVariants && rawVariants.length > 0);
+
+      // Пропускаем товары с договорной ценой без вариантов
+      if (p.price <= 0 && !hasVariants) {
+        skippedCount += 1;
+        continue;
+      }
+
+      if (cleanPercent === 0) {
+        // Снятие скидки: восстанавливаем исходную цену из oldPrice
+        let changed = false;
+        let nextPrice = p.price;
+        let nextOldPrice = p.oldPrice;
+
+        if (p.oldPrice && p.oldPrice > p.price) {
+          nextPrice = p.oldPrice;
+          nextOldPrice = null;
+          changed = true;
+        }
+
+        let nextVariants = rawVariants;
+        if (hasVariants && rawVariants) {
+          nextVariants = rawVariants.map((v) => {
+            if (v.oldPrice && v.oldPrice > v.price) {
+              changed = true;
+              return { name: v.name, price: v.oldPrice };
+            }
+            return v;
+          });
+        }
+
+        if (!changed) {
+          skippedCount += 1;
+          continue;
+        }
+
+        ops.push(
+          prisma.product.update({
+            where: { id: p.id },
+            data: {
+              price: nextPrice,
+              oldPrice: nextOldPrice,
+              ...(hasVariants ? { variants: nextVariants as any } : {}),
+            },
+          })
+        );
+      } else {
+        // Установка скидки от базовой цены (чтобы повторная скидка не накладывалась на уже сниженную)
+        const baseRoot =
+          p.oldPrice && p.oldPrice > p.price && p.price > 0 ? p.oldPrice : p.price;
+        const nextOldPrice = baseRoot > 0 ? baseRoot : p.oldPrice;
+        const nextPrice =
+          baseRoot > 0
+            ? Math.max(1, Math.round(baseRoot * (1 - cleanPercent / 100)))
+            : p.price;
+
+        let nextVariants = rawVariants;
+        if (hasVariants && rawVariants) {
+          nextVariants = rawVariants.map((v) => {
+            if (!v || typeof v.price !== "number" || v.price <= 0) return v;
+            const baseVar =
+              v.oldPrice && v.oldPrice > v.price ? v.oldPrice : v.price;
+            return {
+              name: v.name,
+              price: Math.max(1, Math.round(baseVar * (1 - cleanPercent / 100))),
+              oldPrice: baseVar,
+            };
+          });
+        }
+
+        ops.push(
+          prisma.product.update({
+            where: { id: p.id },
+            data: {
+              price: nextPrice,
+              oldPrice: nextOldPrice,
+              ...(hasVariants ? { variants: nextVariants as any } : {}),
+            },
+          })
+        );
+      }
+    }
+
+    if (ops.length > 0) {
+      await prisma.$transaction(ops);
+      revalidateTag("products");
+      revalidatePath("/", "layout");
+      revalidatePath("/dashboard", "layout");
+      revalidatePath("/dashboard/products", "layout");
+    }
+
+    return {
+      success: true,
+      updatedCount: ops.length,
+      skippedCount,
+    };
+  } catch (error) {
+    console.error("Ошибка при массовом изменении скидки:", error);
+    return { success: false, error: "Не удалось обновить скидки" };
+  }
+}

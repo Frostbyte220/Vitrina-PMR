@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Trash2,
   ImageOff,
@@ -18,6 +19,7 @@ import {
   Rocket,
   Clock,
   Flame,
+  Percent,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -27,6 +29,7 @@ import {
   bulkUpdateProductsStatus,
   bulkDeleteProducts,
   boostProductFree,
+  bulkApplyDiscount,
 } from "@/app/dashboard/actions";
 import {
   formatBoostRemaining,
@@ -36,6 +39,7 @@ import {
 import type { Product } from "@/types";
 import { DashboardSearch } from "@/components/dashboard/DashboardSearch";
 import AddProductButton from "@/components/AddProductButton";
+import { BulkDiscountModal } from "@/components/dashboard/BulkDiscountModal";
 import toast from "react-hot-toast";
 import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 
@@ -56,6 +60,7 @@ export function ProductsTableClient({
   storeBoostedUntil = null,
 }: ProductsTableClientProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const router = useRouter();
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [boostingId, setBoostingId] = useState<string | null>(null);
   const [lastBoostIso, setLastBoostIso] = useState<string | null>(lastFreeBoostAt);
@@ -104,6 +109,7 @@ export function ProductsTableClient({
   // ── Bulk selection state ──────────────────────────────────────────────────
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isBulkLoading, setIsBulkLoading] = useState(false);
+  const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
 
   const allSelected = items.length > 0 && selectedIds.size === items.length;
   const someSelected = selectedIds.size > 0 && selectedIds.size < items.length;
@@ -392,6 +398,31 @@ export function ProductsTableClient({
     }
   };
 
+  const handleBulkDiscount = async (targetIds: string[], percent: number) => {
+    setIsBulkLoading(true);
+    try {
+      const result = await bulkApplyDiscount(targetIds, percent);
+      if (result.success) {
+        if (result.updatedCount === 0) {
+          toast("Нет подходящих товаров для изменения скидки", { icon: "ℹ️" });
+        } else if (percent === 0) {
+          toast.success(`Скидки сняты у товаров: ${result.updatedCount}`);
+        } else {
+          toast.success(`Скидка -${percent}% применена к товарам: ${result.updatedCount}`);
+        }
+        setIsDiscountModalOpen(false);
+        setSelectedIds(new Set());
+        router.refresh();
+      } else {
+        toast.error(result.error);
+      }
+    } catch {
+      toast.error("Ошибка при обновлении скидок");
+    } finally {
+      setIsBulkLoading(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6 w-full min-w-0">
       {/* ── ПАНЕЛЬ ИНСТРУМЕНТОВ ────────────────────────────────────────────── */}
@@ -399,7 +430,18 @@ export function ProductsTableClient({
         <div className="w-full sm:max-w-xs">
           <DashboardSearch initialQuery={searchQuery} />
         </div>
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsDiscountModalOpen(true)}
+              title="Массово установить или снять скидки"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100 shadow-xs cursor-pointer"
+            >
+              <Percent className="h-4 w-4 text-rose-600 shrink-0" />
+              <span>Скидки</span>
+            </button>
+          )}
           <button
             onClick={handleExportCSV}
             title="Экспорт каталога в CSV (Excel)"
@@ -965,6 +1007,15 @@ export function ProductsTableClient({
             
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
+                type="button"
+                onClick={() => setIsDiscountModalOpen(true)}
+                disabled={isBulkLoading}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 transition-colors font-medium cursor-pointer"
+              >
+                <Percent className="h-3.5 w-3.5" />
+                <span>Скидка</span>
+              </button>
+              <button
                 onClick={handleBulkPublish}
                 disabled={isBulkLoading}
                 className="rounded-lg px-2.5 sm:px-3 py-1.5 bg-green-600 hover:bg-green-500 disabled:opacity-50 transition-colors font-medium"
@@ -997,6 +1048,15 @@ export function ProductsTableClient({
           </div>
         </div>
       )}
+      {/* Модалка массовой скидки */}
+      <BulkDiscountModal
+        isOpen={isDiscountModalOpen}
+        onClose={() => !isBulkLoading && setIsDiscountModalOpen(false)}
+        allProducts={items}
+        selectedProducts={items.filter((p) => selectedIds.has(p.id))}
+        onApply={handleBulkDiscount}
+        isLoading={isBulkLoading}
+      />
     </div>
   );
 }
