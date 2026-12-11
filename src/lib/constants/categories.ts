@@ -279,7 +279,8 @@ export const SUBCATEGORIES_MAP: Record<string, string[]> = {
   ],
   "Электроника": [
     "Apple",
-    "Android смартфоны",
+    "Android",
+    "Смартфоны",
     "Наушники",
     "Часы",
     "Колонки",
