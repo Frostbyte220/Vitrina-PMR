@@ -5,6 +5,43 @@ export const CURRENCY_SYMBOLS: Record<string, string> = {
   EUR: "€",
 };
 
+export const CURRENCY_TO_RUB_RATE: Record<string, number> = {
+  RUB: 1,
+  MDL: 0.9,
+  USD: 16.3,
+  EUR: 17.5,
+};
+
+export function convertPriceToRub(
+  price: number | null | undefined,
+  currency?: string | null
+): number {
+  if (!price || isNaN(price)) return 0;
+  const rate = CURRENCY_TO_RUB_RATE[(currency || "RUB").toUpperCase()] ?? 1;
+  return price * rate;
+}
+
+/**
+ * Строит Prisma-условие фильтрации цены в Руб ПМР с учётом валюты товара.
+ */
+export function buildPriceRangePrismaCondition(
+  minRub: number | null,
+  maxRub: number | null
+) {
+  const hasMin = minRub !== null && !isNaN(minRub);
+  const hasMax = maxRub !== null && !isNaN(maxRub);
+  if (!hasMin && !hasMax) return null;
+
+  return {
+    OR: Object.entries(CURRENCY_TO_RUB_RATE).map(([cur, rate]) => {
+      const priceCond: Record<string, number> = {};
+      if (hasMin) priceCond.gte = minRub! / rate;
+      if (hasMax) priceCond.lte = maxRub! / rate;
+      return { currency: cur, price: priceCond };
+    }),
+  };
+}
+
 export function getCurrencySymbol(currency?: string | null): string {
   if (!currency) return "Руб";
   return CURRENCY_SYMBOLS[currency.toUpperCase()] || "Руб";

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProducts } from "@/lib/cache";
 import { getFuzzyProducts } from "@/lib/fuzzySearch";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
+import { buildPriceRangePrismaCondition } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validations/product";
 import { getServerSession } from "next-auth/next";
@@ -77,13 +78,12 @@ export async function GET(request: Request) {
     conditions.push({ sizes: { hasSome: selectedSizes } });
   }
   if (minPrice || maxPrice) {
-    const min = minPrice ? Number(minPrice) : null;
-    const max = maxPrice ? Number(maxPrice) : null;
-    const priceFilter: any = {};
-    if (min !== null && !isNaN(min)) priceFilter.gte = min;
-    if (max !== null && !isNaN(max)) priceFilter.lte = max;
-    if (Object.keys(priceFilter).length > 0) {
-      conditions.push({ price: priceFilter });
+    const priceCondition = buildPriceRangePrismaCondition(
+      minPrice ? Number(minPrice) : null,
+      maxPrice ? Number(maxPrice) : null
+    );
+    if (priceCondition) {
+      conditions.push(priceCondition);
     }
   }
   if (selectedCities.length > 0) {

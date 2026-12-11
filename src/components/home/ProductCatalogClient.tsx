@@ -10,6 +10,7 @@ import { CATEGORY_ALIASES } from "@/lib/constants/categories";
 import { BRAND_SYNONYMS, fuzzyMatchText } from "@/lib/searchUtils";
 import { useCatalogFilterStore } from "@/store/useCatalogFilterStore";
 import { applyTopBoostRanking, getEffectiveBumpTime, getWeeklyTopProducts } from "@/lib/ranking";
+import { convertPriceToRub } from "@/lib/utils";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -158,9 +159,12 @@ export function ProductCatalogClient({
         if (pAvail !== availability) return false;
       }
 
-      // Диапазон цен
-      if (hasMinPrice && p.price < minPrice!) return false;
-      if (hasMaxPrice && p.price > maxPrice!) return false;
+      // Диапазон цен (приводим к Руб ПМР с учётом валюты товара)
+      if (hasMinPrice || hasMaxPrice) {
+        const priceInRub = convertPriceToRub(p.price, p.currency);
+        if (hasMinPrice && priceInRub < minPrice!) return false;
+        if (hasMaxPrice && priceInRub > maxPrice!) return false;
+      }
 
       // Размеры
       if (hasSizes) {
@@ -205,9 +209,15 @@ export function ProductCatalogClient({
     // 2. Сортировка
     let sortedList = list;
     if (sort === "price_asc") {
-      sortedList.sort((a: any, b: any) => (a.price ?? 0) - (b.price ?? 0));
+      sortedList.sort(
+        (a: any, b: any) =>
+          convertPriceToRub(a.price, a.currency) - convertPriceToRub(b.price, b.currency)
+      );
     } else if (sort === "price_desc") {
-      sortedList.sort((a: any, b: any) => (b.price ?? 0) - (a.price ?? 0));
+      sortedList.sort(
+        (a: any, b: any) =>
+          convertPriceToRub(b.price, b.currency) - convertPriceToRub(a.price, a.currency)
+      );
     } else if (sort === "oldest") {
       sortedList.sort((a: any, b: any) => {
         const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;

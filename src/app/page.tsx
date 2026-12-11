@@ -15,6 +15,7 @@ import { AdBannerCarousel } from "@/components/ads/AdBannerCarousel";
 import { RecentlyViewedSection } from "@/components/product/RecentlyViewedSection";
 import { HomePreloader } from "@/components/ui/HomePreloader";
 import { CATEGORY_ALIASES } from "@/lib/constants/categories";
+import { buildPriceRangePrismaCondition } from "@/lib/utils";
 import { isNewYearThemeActive } from "@/lib/seasonal";
 import {
   NewYearSnowBackground,
@@ -100,12 +101,11 @@ export default async function HomePage({
   }
   if (selectedSizes.length > 0) conditions.push({ sizes: { hasSome: selectedSizes } });
   if (minPrice || maxPrice) {
-    const priceFilter: any = {};
-    const min = minPrice ? Number(minPrice) : null;
-    const max = maxPrice ? Number(maxPrice) : null;
-    if (min !== null && !isNaN(min)) priceFilter.gte = min;
-    if (max !== null && !isNaN(max)) priceFilter.lte = max;
-    if (Object.keys(priceFilter).length > 0) conditions.push({ price: priceFilter });
+    const priceCondition = buildPriceRangePrismaCondition(
+      minPrice ? Number(minPrice) : null,
+      maxPrice ? Number(maxPrice) : null
+    );
+    if (priceCondition) conditions.push(priceCondition);
   }
   if (selectedCities.length > 0) {
     conditions.push({
